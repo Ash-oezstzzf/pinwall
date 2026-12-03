@@ -1,0 +1,123 @@
+@let col = column();
+<section class="column" [attr.aria-labelledby]="'col-' + col.id">
+  <header class="column-head">
+    @if (renaming()) {
+      <input
+        #renameInput
+        class="input rename"
+        [value]="col.title"
+        [maxLength]="maxTitle"
+        aria-label="Column name"
+        (keydown)="renameKey($event)"
+        (blur)="finishRename($any($event.target).value)"
+      />
+    } @else {
+      <h2 class="column-title" [id]="'col-' + col.id" (dblclick)="startRename()">
+        <span class="tape-label">{{ col.title }}</span>
+      </h2>
+    }
+    <span
+      class="count mono"
+      [attr.aria-label]="col.cards.length === 1 ? '1 note' : col.cards.length + ' notes'"
+    >
+      {{ col.cards.length }}
+    </span>
+    <button
+      #menuButton
+      type="button"
+      class="btn small icon ghost"
+      [cdkMenuTriggerFor]="columnMenu"
+      [attr.aria-label]="'Options for column ' + col.title"
+    >
+      <span aria-hidden="true">⋯</span>
+    </button>
+  </header>
+
+  <form class="composer" (submit)="add($event)">
+    <label class="visually-hidden" [for]="'new-' + col.id">New note in {{ col.title }}</label>
+    <textarea
+      #composer
+      class="composer-text note-{{ color() }}"
+      [id]="'new-' + col.id"
+      rows="2"
+      [maxLength]="maxText"
+      placeholder="Add a note…"
+      [value]="draft()"
+      (input)="draft.set($any($event.target).value)"
+      (keydown)="composerKey($event)"
+    ></textarea>
+    <div class="composer-row">
+      <div
+        class="colors"
+        role="radiogroup"
+        [attr.aria-label]="'Colour for new notes in ' + col.title"
+      >
+        @for (c of colors; track c) {
+          <label class="color-pick note-{{ c }}" [title]="colorNames[c]">
+            <input
+              type="radio"
+              [name]="'color-' + col.id"
+              [value]="c"
+              [checked]="color() === c"
+              (change)="pickColor(c)"
+              [attr.aria-label]="colorNames[c]"
+            />
+            <span class="swatch" aria-hidden="true"></span>
+          </label>
+        }
+      </div>
+      <button type="submit" class="btn small primary" [disabled]="!draft().trim()">Add</button>
+    </div>
+  </form>
+
+  <div
+    class="cards"
+    cdkDropList
+    [cdkDropListData]="col.id"
+    [cdkDropListSortingDisabled]="sortedByVotes()"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @for (card of col.cards; track card.id; let i = $index) {
+      <app-note-card
+        cdkDrag
+        [cdkDragData]="card"
+        [cdkDragStartDelay]="{ touch: 220, mouse: 0 }"
+        [card]="card"
+        [columnTitle]="col.title"
+        [position]="i + 1"
+      />
+    } @empty {
+      <p class="drop-hint">Nothing here yet. Write a note above, or drag one in.</p>
+    }
+  </div>
+</section>
+
+<ng-template #columnMenu>
+  <div class="menu" cdkMenu>
+    <button type="button" class="menu-item" cdkMenuItem (cdkMenuItemTriggered)="startRename()">
+      <span aria-hidden="true">✎</span> Rename
+    </button>
+    <button
+      type="button"
+      class="menu-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="index() === 0"
+      (cdkMenuItemTriggered)="move(-1)"
+    >
+      <span aria-hidden="true">←</span> Move left
+    </button>
+    <button
+      type="button"
+      class="menu-item"
+      cdkMenuItem
+      [cdkMenuItemDisabled]="index() === (ctx.view()?.columns?.length ?? 1) - 1"
+      (cdkMenuItemTriggered)="move(1)"
+    >
+      <span aria-hidden="true">→</span> Move right
+    </button>
+    <hr class="menu-sep" />
+    <button type="button" class="menu-item danger" cdkMenuItem (cdkMenuItemTriggered)="remove()">
+      <span aria-hidden="true">✕</span> Delete column
+    </button>
+  </div>
+</ng-template>

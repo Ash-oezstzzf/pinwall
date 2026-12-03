@@ -1,0 +1,423 @@
+/* Pinwall: riso-print paper, bold ink outlines, hard offset shadows, fluorescent notes. */
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('./fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  src: url('./fonts/space-mono-latin-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Space Mono';
+  src: url('./fonts/space-mono-latin-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+:root {
+  --paper: #f3eee3;
+  --paper-deep: #e9e2d2;
+  --surface: #fffdf7;
+  --ink: #1d1a16;
+  --ink-soft: #4d463c;
+  --line: #1d1a16;
+  --line-soft: rgba(29, 26, 22, 0.28);
+  --grid: rgba(29, 26, 22, 0.11);
+  --shadow: #1d1a16;
+  --accent: #ff5a36;
+  --accent-ink: #1d1a16;
+  --focus: #2b4bff;
+  --good: #1f7a3e;
+  --warn: #9a5b00;
+  --bad: #b3261e;
+
+  --note-sun: #ffd84d;
+  --note-rose: #ffa3c7;
+  --note-sky: #92d2ff;
+  --note-mint: #8eefc2;
+  --note-tangerine: #ffb26b;
+  --note-lilac: #cfb8ff;
+  --note-ink: #1d1a16;
+  --note-line: #1d1a16;
+
+  --radius: 6px;
+  --font: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Space Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  --paper: #17161c;
+  --paper-deep: #1f1e26;
+  --surface: #24232c;
+  --ink: #f1ede4;
+  --ink-soft: #c2bbad;
+  --line: #e9e4d8;
+  --line-soft: rgba(233, 228, 216, 0.3);
+  --grid: rgba(233, 228, 216, 0.08);
+  --shadow: #000000;
+  --accent: #ff6b4a;
+  --accent-ink: #17161c;
+  --focus: #8fa2ff;
+  --good: #6fd492;
+  --warn: #f0b75a;
+  --bad: #ff8a80;
+
+  --note-sun: #ecc84a;
+  --note-rose: #ec96b8;
+  --note-sky: #85c3ee;
+  --note-mint: #84dcb2;
+  --note-tangerine: #eda465;
+  --note-lilac: #bea8f0;
+  --note-line: #08070a;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image: radial-gradient(var(--grid) 1.2px, transparent 1.3px);
+  background-size: 22px 22px;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.1;
+  margin: 0;
+}
+
+a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+/* Buttons: ink outline with a hard shadow that "presses" in. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 42px;
+  padding: 0.5rem 0.95rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: 3px 3px 0 var(--shadow);
+  transition:
+    transform 0.08s ease,
+    box-shadow 0.08s ease;
+}
+.btn:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.btn:active {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--shadow);
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: 3px 3px 0 var(--shadow);
+}
+.btn.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.btn.small {
+  min-height: 36px;
+  padding: 0.3rem 0.65rem;
+  font-size: 0.9rem;
+  box-shadow: 2px 2px 0 var(--shadow);
+}
+.btn.icon {
+  width: 42px;
+  padding: 0;
+}
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+}
+.btn.ghost:hover {
+  border-color: var(--line);
+  transform: none;
+}
+.btn.danger {
+  background: var(--bad);
+  color: #fff;
+}
+:root[data-theme='dark'] .btn.danger {
+  color: #17161c;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  font-weight: 600;
+}
+.input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-weight: 500;
+}
+.input::placeholder {
+  color: var(--ink-soft);
+  opacity: 0.85;
+}
+
+/* Hand-cut paper label used for section and column titles. */
+.tape {
+  display: inline-block;
+  padding: 0.2rem 0.6rem;
+  border: 2px solid var(--line);
+  background: var(--surface);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transform: rotate(-1.2deg);
+}
+
+/* Note colours, shared by cards, swatches and the home page. */
+.note-sun {
+  --note: var(--note-sun);
+}
+.note-rose {
+  --note: var(--note-rose);
+}
+.note-sky {
+  --note: var(--note-sky);
+}
+.note-mint {
+  --note: var(--note-mint);
+}
+.note-tangerine {
+  --note: var(--note-tangerine);
+}
+.note-lilac {
+  --note: var(--note-lilac);
+}
+
+/* CDK overlays (menus, dialogs). */
+.cdk-overlay-container,
+.cdk-global-overlay-wrapper {
+  pointer-events: none;
+  top: 0;
+  left: 0;
+  height: 100%;
+  width: 100%;
+}
+.cdk-overlay-container {
+  position: fixed;
+  z-index: 1000;
+}
+.cdk-global-overlay-wrapper {
+  display: flex;
+  position: absolute;
+  z-index: 1000;
+}
+.cdk-overlay-pane {
+  position: absolute;
+  pointer-events: auto;
+  box-sizing: border-box;
+  display: flex;
+  max-width: 100%;
+  max-height: 100%;
+  z-index: 1000;
+}
+.cdk-overlay-backdrop {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  z-index: 1000;
+  transition: opacity 0.2s;
+  opacity: 0;
+}
+.cdk-overlay-backdrop-showing {
+  opacity: 1;
+}
+.cdk-overlay-dark-backdrop {
+  background: rgba(20, 18, 15, 0.45);
+}
+.cdk-overlay-transparent-backdrop {
+  background: transparent;
+}
+.cdk-dialog-container {
+  display: block;
+  outline: none;
+}
+.cdk-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Menus (CDK Menu). */
+.menu {
+  display: grid;
+  min-width: 200px;
+  padding: 0.35rem;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: 4px 4px 0 var(--shadow);
+}
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 38px;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+.menu-item:hover,
+.menu-item:focus {
+  background: var(--paper-deep);
+  outline: none;
+}
+.menu-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.menu-label {
+  padding: 0.45rem 0.6rem 0.2rem;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-soft);
+}
+.menu-sep {
+  height: 2px;
+  margin: 0.3rem 0;
+  background: var(--line-soft);
+  border: 0;
+}
+.swatch {
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--note-line);
+  border-radius: 50%;
+  background: var(--note);
+  flex: none;
+}
+
+/* Dialog panel (CDK Dialog). */
+.dialog {
+  width: min(480px, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1.4rem;
+  border: 2.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 7px 7px 0 var(--shadow);
+}
+.dialog h2 {
+  font-size: 1.45rem;
+  margin-bottom: 0.6rem;
+}
+.dialog p {
+  margin: 0 0 1rem;
+  color: var(--ink-soft);
+}
+.dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+}
+
+/* Drag and drop (CDK). */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  rotate: 3deg;
+  box-shadow: 9px 12px 0 var(--shadow);
+  opacity: 0.95;
+}
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+.cdk-drag-animating,
+.cdk-drop-list-dragging .cdk-drag:not(.cdk-drag-placeholder) {
+  transition: transform 180ms cubic-bezier(0, 0, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

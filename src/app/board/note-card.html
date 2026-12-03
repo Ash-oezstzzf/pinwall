@@ -1,0 +1,111 @@
+@let c = card();
+<article
+  class="note note-{{ c.color }}"
+  [class.editing]="editors().length > 0"
+  [style.--ring]="editors()[0]?.color"
+  [attr.aria-label]="label()"
+>
+  <span class="pin" aria-hidden="true"></span>
+  @if (editors().length) {
+    <span class="editor-tag mono" [style.background]="editors()[0].color">
+      {{ editors()[0].name }}{{ editors().length > 1 ? ' +' + (editors().length - 1) : '' }}
+      <span class="visually-hidden">is editing</span>
+    </span>
+  }
+
+  <div class="note-top">
+    <button
+      #handle
+      type="button"
+      class="grip"
+      cdkDragHandle
+      (keydown)="onHandleKey($event)"
+      [attr.aria-label]="'Move note. ' + label()"
+      aria-describedby="move-help"
+    >
+      <span aria-hidden="true" class="grip-dots"></span>
+    </button>
+    <span class="author mono" title="Added by {{ c.author }}">{{ c.author }}</span>
+    <button
+      type="button"
+      class="more"
+      [cdkMenuTriggerFor]="menu"
+      [attr.aria-label]="'Options for note by ' + (c.author || 'someone')"
+    >
+      <span aria-hidden="true">⋯</span>
+    </button>
+  </div>
+
+  <textarea
+    #text
+    class="text"
+    rows="2"
+    [maxLength]="maxText"
+    aria-label="Note text"
+    spellcheck="true"
+    (input)="onInput()"
+    (focus)="onFocus()"
+    (blur)="onBlur()"
+    (keydown)="onTextKey($event)"
+  ></textarea>
+
+  <div class="note-bottom">
+    <button
+      type="button"
+      class="vote"
+      [class.voted]="c.votedByMe"
+      [attr.aria-pressed]="c.votedByMe"
+      (click)="ctx.vote(c.id)"
+      [attr.aria-label]="
+        (c.votedByMe ? 'Remove your vote. ' : 'Vote for this note. ') +
+        (c.votes === 1 ? '1 vote' : c.votes + ' votes')
+      "
+    >
+      <span aria-hidden="true" class="vote-mark">▲</span>
+      <span class="vote-count mono" aria-hidden="true">{{ c.votes }}</span>
+    </button>
+  </div>
+</article>
+
+<ng-template #menu>
+  <div class="menu" cdkMenu>
+    <div class="menu-label" aria-hidden="true">Colour</div>
+    <div class="swatch-row" role="group" aria-label="Colour">
+      @for (color of colors; track color) {
+        <button
+          type="button"
+          class="swatch-item note-{{ color }}"
+          cdkMenuItemRadio
+          [cdkMenuItemChecked]="c.color === color"
+          (cdkMenuItemTriggered)="ctx.setColor(c.id, color)"
+          [attr.aria-label]="colorNames[color]"
+        >
+          <span class="swatch" aria-hidden="true"></span>
+        </button>
+      }
+    </div>
+    @if (otherColumns().length) {
+      <hr class="menu-sep" />
+      <div class="menu-label" aria-hidden="true">Move to</div>
+      @for (col of otherColumns(); track col.id) {
+        <button
+          type="button"
+          class="menu-item"
+          cdkMenuItem
+          (cdkMenuItemTriggered)="ctx.moveTo(c.id, col.id, 0)"
+        >
+          <span aria-hidden="true">→</span> {{ col.title }}
+        </button>
+      }
+    }
+    <hr class="menu-sep" />
+    <button
+      type="button"
+      class="menu-item danger"
+      cdkMenuItem
+      (cdkMenuItemTriggered)="ctx.deleteCard(c.id)"
+    >
+      <span aria-hidden="true">✕</span> Delete note
+    </button>
+  </div>
+</ng-template>

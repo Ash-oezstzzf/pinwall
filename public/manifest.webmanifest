@@ -1,0 +1,14 @@
+{
+  "name": "Pinwall",
+  "short_name": "Pinwall",
+  "description": "A live board for teams: retros, kanban and brainstorms, peer to peer and offline.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3eee3",
+  "theme_color": "#f3eee3",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icon-maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}

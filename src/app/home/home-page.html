@@ -1,0 +1,132 @@
+<main id="main" class="home">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="pitch">
+      <p class="tape">Live boards for small teams</p>
+      <h1 id="hero-title">Think out loud,<br /><em>on the same wall.</em></h1>
+      <p class="lede">
+        Retros, kanban and brainstorms that sync between everyone's browsers in real time. No
+        sign-up, no server holding your notes, and it keeps working on a train with no signal.
+      </p>
+
+      <form class="sheet" (submit)="create($event)" aria-labelledby="create-title">
+        <h2 id="create-title" class="sheet-title">Start a board</h2>
+        <label class="field">
+          Board name
+          <input
+            class="input"
+            name="title"
+            [maxLength]="maxTitle"
+            placeholder="e.g. Sprint 14 retro"
+            autocomplete="off"
+            [value]="title()"
+            (input)="title.set($any($event.target).value)"
+          />
+        </label>
+        <fieldset class="templates">
+          <legend>Template</legend>
+          @for (t of templates; track t.id) {
+            <label class="template" [class.selected]="template() === t.id">
+              <input
+                type="radio"
+                name="template"
+                [value]="t.id"
+                [checked]="template() === t.id"
+                (change)="template.set(t.id)"
+              />
+              <span class="template-name">{{ t.name }}</span>
+              <span class="template-cols" aria-hidden="true">
+                @for (c of t.columns; track c) {
+                  <span class="mini-col"
+                    ><span class="mini-note"></span><span class="mini-note"></span
+                  ></span>
+                }
+              </span>
+              <span class="template-list mono">{{ t.columns.join(' · ') }}</span>
+            </label>
+          }
+        </fieldset>
+        @if (error()) {
+          <p class="error" role="alert">{{ error() }}</p>
+        }
+        <div class="sheet-actions">
+          <button type="submit" class="btn primary" [disabled]="busy()">
+            Create board <span aria-hidden="true">→</span>
+          </button>
+          <button type="button" class="btn" [disabled]="busy()" (click)="create($event, true)">
+            Open a sample retro
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div class="collage" aria-label="What Pinwall does">
+      <article class="sticky note-sun" style="--tilt: -4deg">
+        <h3>Edits merge, even offline</h3>
+        <p>
+          Two people typing in one note keep both edits. CRDTs (Yjs) settle it, no server needed.
+        </p>
+      </article>
+      <article class="sticky note-sky" style="--tilt: 3deg">
+        <h3>Peer to peer, encrypted</h3>
+        <p>WebRTC carries the board browser to browser. The key sits in the link's #fragment.</p>
+      </article>
+      <article class="sticky note-rose" style="--tilt: -2deg">
+        <h3>Drag, vote, undo</h3>
+        <p>
+          Move notes with mouse, touch or keyboard. One vote each. Ctrl+Z takes back your own
+          changes.
+        </p>
+      </article>
+      <article class="sticky note-mint" style="--tilt: 5deg">
+        <h3>Lives in your browser</h3>
+        <p>Every board is saved in IndexedDB. Install it as an app and it opens offline.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="boards" aria-labelledby="boards-title">
+    <div class="section-head">
+      <h2 id="boards-title">Your boards</h2>
+      <span class="mono muted">on this device</span>
+    </div>
+    @if (recent.boards().length) {
+      <ul class="board-list" role="list">
+        @for (b of recent.boards(); track b.id) {
+          <li class="board-item">
+            <a class="board-link" [routerLink]="['/b', b.id]" [fragment]="b.key">
+              <span class="board-title">{{ b.title }}</span>
+              <span class="mono muted">Opened {{ b.openedAt | date: 'd MMM, HH:mm' }}</span>
+            </a>
+            <button
+              type="button"
+              class="btn small ghost"
+              (click)="forget(b)"
+              [attr.aria-label]="'Remove ' + b.title + ' from this device'"
+            >
+              <span aria-hidden="true">✕</span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="empty">
+        Nothing here yet. Boards you create or open from a link show up here, so you can find them
+        again.
+      </p>
+    }
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <h2 id="how-title" class="visually-hidden">How it works</h2>
+    <ol role="list">
+      <li><span class="step mono">01</span> Create a board. It is saved in this browser first.</li>
+      <li>
+        <span class="step mono">02</span> Share the link. Its secret key never reaches any server.
+      </li>
+      <li>
+        <span class="step mono">03</span> Everyone with the link edits live, and catches up after
+        being offline.
+      </li>
+    </ol>
+  </section>
+</main>

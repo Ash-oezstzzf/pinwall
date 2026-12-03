@@ -1,0 +1,222 @@
+:host {
+  display: block;
+  --tilt: 0deg;
+}
+
+.note {
+  position: relative;
+  display: grid;
+  gap: 0.2rem;
+  padding: 0.55rem 0.6rem 0.45rem;
+  border: 2.5px solid var(--note-line);
+  border-radius: 3px;
+  background: var(--note);
+  color: var(--note-ink);
+  box-shadow: 4px 4px 0 var(--shadow);
+  rotate: var(--tilt);
+  transition:
+    rotate 0.18s ease,
+    box-shadow 0.18s ease,
+    translate 0.18s ease;
+}
+/* Folded corner. */
+.note::after {
+  content: '';
+  position: absolute;
+  right: -2.5px;
+  bottom: -2.5px;
+  width: 16px;
+  height: 16px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--note) 70%, #000) 50%,
+    var(--behind, var(--paper)) 50%
+  );
+  border-top: 2.5px solid var(--note-line);
+  border-left: 2.5px solid var(--note-line);
+  border-top-left-radius: 3px;
+}
+:host:hover .note,
+.note:focus-within {
+  rotate: 0deg;
+  translate: 0 -2px;
+  box-shadow: 6px 6px 0 var(--shadow);
+}
+.note.editing {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+
+.pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% 0;
+  border: 2.5px solid var(--note-line);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 1px 2px 0 var(--note-line);
+}
+
+.editor-tag {
+  position: absolute;
+  top: -12px;
+  right: 8px;
+  max-width: 70%;
+  padding: 0.05rem 0.4rem;
+  border: 2px solid var(--note-line);
+  border-radius: 3px;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.note-top {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 30px;
+}
+.grip,
+.more,
+.vote {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.grip {
+  width: 30px;
+  height: 30px;
+  cursor: grab;
+  touch-action: none;
+}
+.grip:active {
+  cursor: grabbing;
+}
+.grip-dots {
+  width: 12px;
+  height: 16px;
+  background: radial-gradient(circle, currentColor 1.6px, transparent 2px) 0 0 / 6px 5.5px;
+  opacity: 0.75;
+}
+.more {
+  width: 30px;
+  height: 30px;
+  margin-left: auto;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+.grip:hover,
+.more:hover,
+.vote:hover {
+  border-color: var(--note-line);
+  background: color-mix(in srgb, var(--note) 75%, #fff);
+}
+.grip:focus-visible,
+.more:focus-visible,
+.vote:focus-visible,
+.text:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.author {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.7rem;
+  opacity: 0.85;
+}
+
+.text {
+  display: block;
+  width: 100%;
+  min-height: 3.2em;
+  padding: 0.2rem 0.25rem;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+  overflow-wrap: anywhere;
+}
+.text:focus {
+  background: color-mix(in srgb, var(--note) 60%, #fff);
+}
+
+.note-bottom {
+  display: flex;
+  justify-content: flex-end;
+  padding-right: 10px;
+}
+.vote {
+  gap: 0.3rem;
+  min-width: 44px;
+  height: 30px;
+  padding: 0 0.45rem;
+  border-color: var(--note-line);
+  font-weight: 700;
+}
+.vote-mark {
+  font-size: 0.75rem;
+}
+.vote.voted {
+  background: var(--note-line);
+  color: var(--note);
+}
+.vote.voted:hover {
+  background: var(--note-line);
+}
+
+/* Colour choices in the note menu. */
+.swatch-row {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.2rem 0.3rem 0.3rem;
+}
+.swatch-item {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.swatch-item .swatch {
+  width: 22px;
+  height: 22px;
+}
+.swatch-item[aria-checked='true'] {
+  border-color: var(--line);
+}
+.swatch-item:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+.menu-item.danger {
+  color: var(--bad);
+  font-weight: 600;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .note {
+    rotate: 0deg;
+  }
+}

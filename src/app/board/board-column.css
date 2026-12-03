@@ -1,0 +1,179 @@
+:host {
+  display: block;
+  flex: 0 0 var(--column-width, 300px);
+  min-width: 0;
+}
+
+.column {
+  --behind: var(--paper-deep);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.9rem;
+  height: 100%;
+  padding: 0.9rem 0.8rem 1.2rem;
+  border: 2.5px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper-deep);
+  box-shadow: 5px 5px 0 var(--shadow);
+}
+
+.column-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 40px;
+}
+.column-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1.05rem;
+  line-height: 1.2;
+}
+/* The column name sits on a strip of tape. */
+.tape-label {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0.3rem 0.7rem;
+  background: var(--ink);
+  color: var(--paper);
+  rotate: -1.5deg;
+  overflow-wrap: anywhere;
+  box-shadow: 3px 3px 0 var(--accent);
+}
+:host:nth-child(3n + 2) .tape-label {
+  rotate: 1deg;
+}
+:host:nth-child(3n + 3) .tape-label {
+  rotate: -0.5deg;
+}
+.rename {
+  flex: 1;
+  min-width: 0;
+  padding: 0.35rem 0.55rem;
+  font-weight: 700;
+}
+.count {
+  min-width: 2rem;
+  padding: 0.1rem 0.4rem;
+  border: 2px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.composer {
+  display: grid;
+  gap: 0.45rem;
+}
+.composer-text {
+  width: 100%;
+  min-height: 3.4em;
+  padding: 0.55rem 0.65rem 0.55rem 1rem;
+  border: 2.5px dashed var(--line);
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--note) 0 7px, var(--surface) 7px);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 500;
+  line-height: 1.35;
+  resize: none;
+  field-sizing: content;
+  max-height: 12em;
+}
+.composer-text::placeholder {
+  color: var(--ink-soft);
+  opacity: 1;
+}
+.composer-text:focus {
+  border-style: solid;
+  background: var(--note);
+  color: var(--note-ink);
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.composer-text:focus::placeholder {
+  color: color-mix(in srgb, var(--note-ink) 70%, transparent);
+}
+.composer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.1rem;
+}
+.color-pick {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.color-pick input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.color-pick .swatch {
+  width: 18px;
+  height: 18px;
+  transition: transform 0.1s ease;
+}
+.color-pick:has(input:checked) .swatch {
+  transform: scale(1.25);
+  box-shadow:
+    0 0 0 2px var(--paper-deep),
+    0 0 0 4px var(--line);
+}
+.color-pick:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 1.15rem;
+  min-height: 120px;
+  padding: 0.8rem 0.2rem 0.4rem;
+  border-radius: 6px;
+  transition: background 0.15s ease;
+}
+.cards.cdk-drop-list-receiving,
+.cards.cdk-drop-list-dragging {
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  outline: 2.5px dashed var(--line-soft);
+  outline-offset: -2px;
+}
+.drop-hint {
+  margin: 0;
+  padding: 1.2rem 0.8rem;
+  border: 2px dashed var(--line-soft);
+  border-radius: 6px;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+  text-align: center;
+}
+.cdk-drop-list-receiving .drop-hint,
+.cdk-drop-list-dragging .drop-hint {
+  display: none;
+}
+
+.menu-item.danger {
+  color: var(--bad);
+  font-weight: 600;
+}
+.menu-item[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}

@@ -1,0 +1,183 @@
+import { describe, expect, it } from 'vitest';
+import * as Y from 'yjs';
+import { BoardModel, LIMITS, seedSample } from './board-model';
+
+function board(template: 'retro' | 'kanban' = 'retro') {
+  const doc = new Y.Doc();
+  const model = new BoardModel(doc);
+  model.initialize('Sprint 12', template);
+  return { doc, model };
+}
+
+/** Two replicas that start from the same state and then diverge offline. */
+function forked() {
+  const a = board();
+  const doc = new Y.Doc();
+  Y.applyUpdate(doc, Y.encodeStateAsUpdate(a.doc));
+  return { a: a.model, b: new BoardModel(doc) };
+}
+
+const merge = (x: BoardModel, y: BoardModel) => {
+  Y.applyUpdate(y.doc, Y.encodeStateAsUpdate(x.doc));
+  Y.applyUpdate(x.doc, Y.encodeStateAsUpdate(y.doc));
+};
+
+describe('BoardModel', () => {
+  it('creates the template columns in order', () => {
+    const { model } = board();
+    const view = model.view('me');
+    expect(view.title).toBe('Sprint 12');
+    expect(view.columns.map((c) => c.title)).toEqual(['Went well', 'To improve', 'Action items']);
+  });
+
+  it('adds notes to the top of a column and trims input', () => {
+    const { model } = board();
+    const col = model.view('me').columns[0].id;
+    model.addCard(col, '  first  ', 'sun', 'Ana');
+    model.addCard(col, 'second', 'rose', 'Ben');
+    const cards = model.view('me').columns[0].cards;
+    expect(cards.map((c) => c.text)).toEqual(['second', 'first']);
+    expect(cards[0]).toMatchObject({ color: 'rose', author: 'Ben', votes: 0 });
+  });
+
+  it('rejects empty notes and enforces the text limit', () => {
+    const { model } = board();
+    const col = model.view('me').columns[0].id;
+    expect(model.addCard(col, '   ', 'sun', 'Ana')).toBeNull();
+    model.addCard(col, 'x'.repeat(LIMITS.text + 50), 'sun', 'Ana');
+    expect(model.view('me').columns[0].cards[0].text.length).toBe(LIMITS.text);
+  });
+
+  it('moves a note to an index in another column', () => {
+    const { model } = board();
+    const [a, b] = model.view('me').columns.map((c) => c.id);
+    const one = model.addCard(b, 'one', 'sun', 'x')!;
+    model.addCard(b, 'two', 'sun', 'x');
+    const moved = model.addCard(a, 'moved', 'sun', 'x')!;
+    // b is now [two, one]; drop "moved" between them.
+    model.moveCard(moved, b, 1);
+    expect(model.view('me').columns[1].cards.map((c) => c.text)).toEqual(['two', 'moved', 'one']);
+    model.moveCard(one, b, 0);
+    expect(model.view('me').columns[1].cards.map((c) => c.text)).toEqual(['one', 'two', 'moved']);
+    expect(model.view('me').columns[0].cards).toEqual([]);
+  });
+
+  it('counts one vote per person and lets them take it back', () => {
+    const { model } = board();
+    const id = model.addCard(model.view('me').columns[0].id, 'idea', 'sun', 'x')!;
+    model.toggleVote(id, 'me');
+    model.toggleVote(id, 'you');
+    expect(model.view('me').columns[0].cards[0]).toMatchObject({ votes: 2, votedByMe: true });
+    model.toggleVote(id, 'me');
+    expect(model.view('me').columns[0].cards[0]).toMatchObject({ votes: 1, votedByMe: false });
+  });
+
+  it('sorts by votes when asked, keeping manual order for ties', () => {
+    const { model } = board();
+    const col = model.view('me').columns[0].id;
+    const low = model.addCard(col, 'low', 'sun', 'x')!;
+    const high = model.addCard(col, 'high', 'sun', 'x')!;
+    model.addCard(col, 'none', 'sun', 'x');
+    model.toggleVote(high, 'a');
+    model.toggleVote(high, 'b');
+    model.toggleVote(low, 'a');
+    expect(model.view('me', 'votes').columns[0].cards.map((c) => c.text)).toEqual([
+      'high',
+      'low',
+      'none',
+    ]);
+    expect(model.view('me', 'manual').columns[0].cards.map((c) => c.text)).toEqual([
+      'none',
+      'high',
+      'low',
+    ]);
+  });
+
+  it('removes a column with its notes', () => {
+    const { model } = board();
+    const col = model.view('me').columns[1].id;
+    model.addCard(col, 'gone', 'sun', 'x');
+    model.removeColumn(col);
+    const view = model.view('me');
+    expect(view.columns).toHaveLength(2);
+    expect(view.cardCount).toBe(0);
+  });
+
+  it('exports Markdown with votes and multi-line notes', () => {
+    const { model } = board('kanban');
+    const col = model.view('me').columns[0].id;
+    const id = model.addCard(col, 'Write docs\nwith examples', 'sun', 'x')!;
+    model.toggleVote(id, 'a');
+    expect(model.toMarkdown()).toContain('## To do\n\n- Write docs (1 vote)\n  with examples');
+    expect(model.toMarkdown()).toContain('## Done\n\n_No notes_');
+  });
+
+  it('ignores malformed data from a peer instead of failing', () => {
+    const { model } = board();
+    model.doc.transact(() => {
+      model.cards.set('bad1', new Y.Map()); // no column, no text
+      const bad = new Y.Map<unknown>();
+      bad.set('column', 'missing-column');
+      bad.set('text', new Y.Text('orphan'));
+      model.cards.set('bad2', bad);
+    });
+    expect(model.view('me').cardCount).toBe(0);
+  });
+
+  it('seeds the sample board', () => {
+    const { model } = board();
+    seedSample(model, 'Demo');
+    expect(model.view('me').cardCount).toBe(7);
+  });
+});
+
+describe('concurrent edits (CRDT merge)', () => {
+  it('keeps notes added on two devices while offline', () => {
+    const { a, b } = forked();
+    const col = a.view('x').columns[0].id;
+    a.addCard(col, 'from A', 'sun', 'A');
+    b.addCard(col, 'from B', 'sky', 'B');
+    merge(a, b);
+    const texts = (m: BoardModel) =>
+      m
+        .view('x')
+        .columns[0].cards.map((c) => c.text)
+        .sort();
+    expect(texts(a)).toEqual(['from A', 'from B']);
+    expect(a.view('x')).toEqual(b.view('x'));
+  });
+
+  it('merges two people typing in the same note', () => {
+    const { a, b } = forked();
+    const id = a.addCard(a.view('x').columns[0].id, 'Ship it', 'sun', 'A')!;
+    merge(a, b);
+    a.textOf(id)!.insert(0, 'Please ');
+    b.textOf(id)!.insert(7, ' today');
+    merge(a, b);
+    expect(a.textOf(id)!.toString()).toBe('Please Ship it today');
+    expect(b.textOf(id)!.toString()).toBe('Please Ship it today');
+  });
+
+  it('agrees on one place when two people move the same note', () => {
+    const { a, b } = forked();
+    const [c1, c2, c3] = a.view('x').columns.map((c) => c.id);
+    const id = a.addCard(c1, 'contested', 'sun', 'A')!;
+    merge(a, b);
+    a.moveCard(id, c2, 0);
+    b.moveCard(id, c3, 0);
+    merge(a, b);
+    const where = (m: BoardModel) => m.view('x').columns.find((c) => c.cards.length)!.id;
+    expect(where(a)).toBe(where(b));
+    expect(a.view('x').cardCount).toBe(1);
+  });
+
+  it('counts votes cast on different devices', () => {
+    const { a, b } = forked();
+    const id = a.addCard(a.view('x').columns[0].id, 'vote me', 'sun', 'A')!;
+    merge(a, b);
+    a.toggleVote(id, 'ana');
+    b.toggleVote(id, 'ben');
+    merge(a, b);
+    expect(a.view('ana').columns[0].cards[0]).toMatchObject({ votes: 2, votedByMe: true });
+  });
+});

@@ -1,0 +1,164 @@
+<main id="main" class="board-page">
+  @if (problem(); as problem) {
+    <section class="notice" aria-labelledby="notice-title">
+      <span class="pin" aria-hidden="true"></span>
+      <h1 id="notice-title">
+        {{ problem === 'key' ? 'This link is missing its key' : 'This is not a board link' }}
+      </h1>
+      <p>
+        @if (problem === 'key') {
+          Board links end with a secret key after the <span class="mono">#</span>. Some apps cut it
+          off when the link is shared. Ask for the full link again, or copy it with the Share button
+          on the board.
+        } @else {
+          The address does not look like a Pinwall board. Check that the whole link was copied.
+        }
+      </p>
+      <a class="btn primary" routerLink="/">Go to your boards</a>
+    </section>
+  } @else {
+    @let v = view();
+    <div class="board-bar">
+      <div class="title-block">
+        <label class="visually-hidden" for="board-title">Board name</label>
+        <input
+          id="board-title"
+          class="board-title"
+          [value]="v?.title ?? ''"
+          [maxLength]="maxTitle"
+          [disabled]="!v || session()?.empty()"
+          autocomplete="off"
+          (change)="rename($event)"
+          (keydown)="titleKey($event)"
+        />
+        <div class="board-meta">
+          <span class="net net-{{ network().state }}" [title]="network().detail">
+            <span class="net-dot" aria-hidden="true"></span>
+            <span class="mono">{{ network().label }}</span>
+            <span class="visually-hidden">. {{ network().detail }}</span>
+          </span>
+          @if (v) {
+            <span class="mono muted"
+              >{{ v.cardCount }} {{ v.cardCount === 1 ? 'note' : 'notes' }}</span
+            >
+          }
+          <div class="people" role="group" aria-label="People here now">
+            <span
+              class="avatar me"
+              [style.background]="ctx.profile.profile().color"
+              [title]="ctx.profile.profile().name + ' (you)'"
+            >
+              <span aria-hidden="true">{{ initials(ctx.profile.profile().name) }}</span>
+              <span class="visually-hidden">{{ ctx.profile.profile().name }} (you)</span>
+            </span>
+            @for (p of shownPeople(); track p.clientId) {
+              <span class="avatar" [style.background]="p.color" [title]="p.name">
+                <span aria-hidden="true">{{ initials(p.name) }}</span>
+                <span class="visually-hidden">{{ p.name }}</span>
+              </span>
+            }
+            @if (people().length > shownPeople().length) {
+              <span class="avatar more mono">+{{ people().length - shownPeople().length }}</span>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="tools" role="toolbar" aria-label="Board tools">
+        <div class="tool-group">
+          <button
+            type="button"
+            class="btn small icon"
+            (click)="undo()"
+            [disabled]="!session()?.canUndo()"
+            aria-label="Undo (Ctrl+Z)"
+            title="Undo (Ctrl+Z)"
+          >
+            <span aria-hidden="true">↶</span>
+          </button>
+          <button
+            type="button"
+            class="btn small icon"
+            (click)="redo()"
+            [disabled]="!session()?.canRedo()"
+            aria-label="Redo (Ctrl+Shift+Z)"
+            title="Redo (Ctrl+Shift+Z)"
+          >
+            <span aria-hidden="true">↷</span>
+          </button>
+        </div>
+        <button
+          type="button"
+          class="btn small"
+          [attr.aria-pressed]="ctx.sort() === 'votes'"
+          (click)="toggleSort()"
+          [disabled]="!v"
+        >
+          <span aria-hidden="true">▲</span> Most votes first
+        </button>
+        <button
+          type="button"
+          class="btn small"
+          (click)="exportMarkdown()"
+          [disabled]="!v || session()?.empty()"
+        >
+          <span aria-hidden="true">↓</span> Markdown
+        </button>
+        <button
+          type="button"
+          class="btn small"
+          (click)="addColumn()"
+          [disabled]="!v || session()?.empty() || v.columns.length >= maxColumns"
+        >
+          <span aria-hidden="true">+</span> Column
+        </button>
+        <button type="button" class="btn small primary" (click)="share()">
+          Share <span aria-hidden="true">↗</span>
+        </button>
+      </div>
+    </div>
+
+    <p id="move-help" class="visually-hidden">
+      Arrow keys move the note: up and down within a column, left and right to the next column.
+      Enter edits it, Delete removes it.
+    </p>
+
+    @if (!session()?.loaded()) {
+      <p class="waiting mono" role="status">Opening the board…</p>
+    } @else if (session()?.empty()) {
+      <section class="notice waiting-card" aria-labelledby="wait-title">
+        <span class="pin" aria-hidden="true"></span>
+        <h1 id="wait-title">Waiting for someone who has this board</h1>
+        <p>
+          This browser has no copy of the board yet. It appears as soon as anyone who already has it
+          is online with the board open. Ask them to keep their tab open for a moment.
+        </p>
+        <p class="mono muted" role="status">{{ network().detail }}</p>
+      </section>
+    } @else if (v) {
+      <h1 class="visually-hidden">{{ v.title }}</h1>
+      <div class="wall" cdkDropListGroup>
+        @for (col of v.columns; track col.id; let i = $index) {
+          <app-board-column [column]="col" [index]="i" />
+        }
+      </div>
+    }
+  }
+
+  @if (ctx.toast(); as toast) {
+    <div class="toast">
+      <span>{{ toast.message }}</span>
+      @if (toast.undo) {
+        <button type="button" class="btn small" (click)="undo()">Undo</button>
+      }
+      <button
+        type="button"
+        class="btn small icon ghost"
+        (click)="ctx.dismissToast()"
+        aria-label="Dismiss"
+      >
+        <span aria-hidden="true">✕</span>
+      </button>
+    </div>
+  }
+</main>
