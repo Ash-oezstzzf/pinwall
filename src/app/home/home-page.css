@@ -15,6 +15,8 @@
 
 .pitch {
   display: grid;
+  /* Without minmax(0, …) the column never gets narrower than the input's default width. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.2rem;
   justify-items: start;
 }
@@ -47,6 +49,7 @@ h1 em {
   position: relative;
   width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   margin-top: 0.6rem;
   padding: 1.4rem;
@@ -78,6 +81,8 @@ h1 em {
   margin: 0;
   padding: 0;
   border: 0;
+  /* A fieldset is never narrower than its content by default. */
+  min-width: 0;
 }
 legend {
   font-weight: 600;
@@ -217,7 +222,8 @@ legend {
 }
 .board-list {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  /* min() lets a single card shrink on screens narrower than 250px. */
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
@@ -293,7 +299,8 @@ legend {
 
 @media (max-width: 900px) {
   .hero {
-    grid-template-columns: 1fr;
+    /* minmax(0, …): a plain 1fr would not shrink below its longest line on very narrow screens. */
+    grid-template-columns: minmax(0, 1fr);
   }
   .collage {
     padding-top: 0.5rem;
@@ -301,10 +308,11 @@ legend {
 }
 @media (max-width: 560px) {
   .templates {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .template {
-    grid-template-columns: auto 1fr;
+    /* Text on the left can wrap; the 72px preview sits on the right. */
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
   }
   .template-cols {
@@ -319,5 +327,20 @@ legend {
   }
   .how ol {
     grid-template-columns: 1fr;
+  }
+}
+/* On the narrowest phones a tilted full-width note pokes past the screen edge. */
+@media (max-width: 360px) {
+  .sticky {
+    transform: none;
+  }
+}
+/* Below 300px (a phone zoomed in) the mini preview leaves no room for the template's name. */
+@media (max-width: 300px) {
+  .template {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .template-cols {
+    display: none;
   }
 }

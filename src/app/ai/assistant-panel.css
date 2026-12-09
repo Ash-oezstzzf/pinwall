@@ -48,7 +48,8 @@ h4 {
   color: var(--ink-soft);
 }
 .link {
-  padding: 0;
+  /* The padding makes it tall enough to tap (WCAG 2.5.8 asks for 24px). */
+  padding: 3px 0;
   border: 0;
   background: none;
   color: var(--ink);

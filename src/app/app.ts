@@ -87,8 +87,9 @@ import { TourService } from './shared/tour.service';
     }
     .topbar {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 1rem;
+      gap: 0.5rem 1rem;
       padding: 0.7rem clamp(1rem, 3vw, 2rem);
       border-bottom: 2.5px solid var(--line);
       background: var(--paper);
@@ -153,6 +154,11 @@ import { TourService } from './shared/tour.service';
       border-top: 2px dashed var(--line-soft);
       font-size: 0.78rem;
       color: var(--ink-soft);
+    }
+    /* Tall enough to tap (WCAG 2.5.8 asks for 24px). */
+    .foot a {
+      display: inline-block;
+      padding-block: 3px;
     }
     @media (max-width: 720px) {
       .tagline {

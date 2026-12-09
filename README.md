@@ -154,7 +154,7 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 | Suite | Command | What it covers |
 | --- | --- | --- |
 | Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, and the demo model. |
-| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, an unreachable model, settings), and axe in light and dark. |
+| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, an unreachable model, settings), axe in light and dark, and six phones (a folded Galaxy Z Fold, iPhone SE, Pixel 7, iPhone 15 Pro Max, landscape, and 200% zoom) checked for sideways scrolling, controls cut off at the edge, tap targets under 24px, and a tour card that leaves the screen. |
 | Evals | `npm run eval` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance. |
 
 CI runs the unit and end-to-end suites on every push, then deploys to GitHub Pages. The model eval runs weekly and on demand.
