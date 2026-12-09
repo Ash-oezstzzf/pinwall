@@ -130,6 +130,8 @@ test('changes colour, sorts by votes and exports Markdown', async ({ page }) => 
   await page.getByRole('button', { name: 'Most votes first' }).click();
   await expect(notes.first().locator('textarea.text')).toHaveValue('More votes');
   await page.getByRole('button', { name: 'Most votes first' }).click();
+  // Wait for the re-sort, or "first" can still be the previous first note when the menu opens.
+  await expect(notes.first().locator('textarea.text')).toHaveValue('Fewer votes');
 
   await notes
     .first()
