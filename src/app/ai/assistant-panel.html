@@ -1,0 +1,249 @@
+<aside class="assistant" aria-labelledby="assistant-title">
+  <header class="head">
+    <h2 id="assistant-title" tabindex="-1">Assistant</h2>
+    <button
+      type="button"
+      class="btn small icon ghost"
+      (click)="closed.emit()"
+      aria-label="Close the assistant"
+    >
+      <span aria-hidden="true">✕</span>
+    </button>
+  </header>
+
+  <p class="model mono">
+    <span>{{ ai.client().label }}</span>
+    <button type="button" class="link" (click)="settings()">Change model</button>
+  </p>
+
+  <div class="quick" role="group" aria-label="Assistant tasks">
+    <button
+      type="button"
+      class="btn small"
+      (click)="run('group')"
+      [disabled]="state().status === 'working'"
+    >
+      Group similar notes
+    </button>
+    <button
+      type="button"
+      class="btn small"
+      (click)="run('summarise')"
+      [disabled]="state().status === 'working'"
+    >
+      Summarise
+    </button>
+    <button
+      type="button"
+      class="btn small"
+      (click)="run('actions')"
+      [disabled]="state().status === 'working'"
+    >
+      Suggest actions
+    </button>
+  </div>
+
+  <form class="ask" (submit)="ask($event)">
+    <label for="assistant-request">Or ask in your own words</label>
+    <div class="ask-row">
+      <input
+        id="assistant-request"
+        name="request"
+        class="input"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="What should we fix first?"
+      />
+      <button type="submit" class="btn small primary" [disabled]="state().status === 'working'">
+        Ask
+      </button>
+    </div>
+  </form>
+
+  <section class="result" aria-live="off">
+    @switch (state().status) {
+      @case ('working') {
+        @if (state(); as s) {
+          @if (s.status === 'working') {
+            <div class="working">
+              <span class="spinner" aria-hidden="true"></span>
+              <span>{{ s.label }}…</span>
+              <button type="button" class="btn small" (click)="stop()">Stop</button>
+            </div>
+            @if (ai.settings().mode === 'ollama') {
+              <p class="muted">A local model can take a minute on a laptop.</p>
+            }
+          }
+        }
+      }
+      @case ('error') {
+        @if (state(); as s) {
+          @if (s.status === 'error') {
+            <div class="message error" role="alert">
+              <strong>That didn't work.</strong>
+              <p>{{ s.message }}</p>
+              <button type="button" class="btn small" (click)="discard()">OK</button>
+            </div>
+          }
+        }
+      }
+      @case ('done') {
+        @if (state(); as s) {
+          @if (s.status === 'done') {
+            @if (s.via) {
+              <p class="muted mono">Routed to: {{ s.via }}</p>
+            }
+            @let r = s.result;
+            @if (r.flagged) {
+              <p class="flagged">
+                {{ r.flagged }} {{ r.flagged === 1 ? 'note was' : 'notes were' }} left out because
+                {{ r.flagged === 1 ? 'it reads' : 'they read' }} like instructions to the assistant.
+              </p>
+            }
+            @switch (r.kind) {
+              @case ('none') {
+                <div class="message">
+                  <p>{{ r.kind === 'none' ? r.reason : '' }}</p>
+                  <button type="button" class="btn small" (click)="discard()">OK</button>
+                </div>
+              }
+              @case ('groups') {
+                @if (r.kind === 'groups') {
+                  <h3>
+                    {{ r.groups.length }} {{ r.groups.length === 1 ? 'group' : 'groups' }} found
+                  </h3>
+                  <ol class="groups">
+                    @for (g of r.groups; track $index) {
+                      <li>
+                        <span
+                          class="swatch note-{{
+                            ['sun', 'rose', 'sky', 'mint', 'tangerine', 'lilac'][$index % 6]
+                          }}"
+                          aria-hidden="true"
+                        ></span>
+                        <strong>{{ g.name }}</strong>
+                        <ul>
+                          @for (n of g.notes; track $index) {
+                            <li>{{ n }}</li>
+                          }
+                        </ul>
+                      </li>
+                    }
+                  </ol>
+                  @if (r.ungrouped) {
+                    <p class="muted">
+                      {{ r.ungrouped }}
+                      {{
+                        r.ungrouped === 1 ? 'note stands on its own' : 'notes stand on their own'
+                      }}.
+                    </p>
+                  }
+                  <div class="actions">
+                    <button type="button" class="btn small primary" (click)="applyGroups(r)">
+                      Colour and gather
+                    </button>
+                    <button type="button" class="btn small" (click)="discard()">Discard</button>
+                  </div>
+                }
+              }
+              @case ('summary') {
+                @if (r.kind === 'summary') {
+                  <h3>Summary</h3>
+                  <p>{{ r.summary.overview }}</p>
+                  <h4>Went well</h4>
+                  @if (r.summary.wentWell.length) {
+                    <ul>
+                      @for (item of r.summary.wentWell; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted">Nothing noted.</p>
+                  }
+                  <h4>To improve</h4>
+                  @if (r.summary.toImprove.length) {
+                    <ul>
+                      @for (item of r.summary.toImprove; track $index) {
+                        <li>{{ item }}</li>
+                      }
+                    </ul>
+                  } @else {
+                    <p class="muted">Nothing noted.</p>
+                  }
+                  <div class="actions">
+                    <button type="button" class="btn small primary" (click)="copySummary(r)">
+                      {{ copied() ? 'Copied ✓' : 'Copy as Markdown' }}
+                    </button>
+                    <button type="button" class="btn small" (click)="discard()">Close</button>
+                  </div>
+                }
+              }
+              @case ('actions') {
+                @if (r.kind === 'actions') {
+                  <fieldset class="picks">
+                    <legend>Suggested action items</legend>
+                    @for (a of r.actions; track $index; let i = $index) {
+                      <label>
+                        <input type="checkbox" [checked]="picked()[i]" (change)="togglePick(i)" />
+                        <span>
+                          {{ a.text }}
+                          <span class="muted mono">from note {{ a.sources.join(', ') }}</span>
+                        </span>
+                      </label>
+                    }
+                  </fieldset>
+                  <div class="actions">
+                    <button
+                      type="button"
+                      class="btn small primary"
+                      (click)="addActions(r)"
+                      [disabled]="!r.column || !picked().includes(true)"
+                    >
+                      Add to {{ columnTitle(r.column) }}
+                    </button>
+                    <button type="button" class="btn small" (click)="discard()">Discard</button>
+                  </div>
+                }
+              }
+            }
+          }
+        }
+      }
+      @default {
+        <p class="muted">
+          The assistant only suggests. Nothing changes on the board until you apply it, and Undo
+          takes it back.
+        </p>
+      }
+    }
+  </section>
+
+  @if (ai.log().length) {
+    <details class="log">
+      <summary>Model calls ({{ ai.log().length }})</summary>
+      <table>
+        <caption class="visually-hidden">
+          Recent model calls, newest first
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Step</th>
+            <th scope="col">Time</th>
+            <th scope="col">Tokens in / out</th>
+            <th scope="col">Result</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (e of ai.log(); track e.at + e.purpose + e.attempt) {
+            <tr>
+              <td class="mono">{{ e.purpose }}{{ e.attempt > 1 ? ' (retry)' : '' }}</td>
+              <td class="mono">{{ formatMs(e.ms) }}</td>
+              <td class="mono">{{ e.promptTokens }} / {{ e.outputTokens }}</td>
+              <td [title]="e.error ?? ''">{{ e.ok ? 'OK' : 'Rejected' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </details>
+  }
+</aside>

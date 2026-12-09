@@ -19,6 +19,7 @@ import { LIMITS } from '../core/board-model';
 import { BoardSession, NetworkState, p2pEnabled, setP2pEnabled } from '../core/board-session';
 import { isBoardId, isBoardKey } from '../core/ids';
 import { RecentBoardsService } from '../core/recent-boards.service';
+import { AssistantPanel } from '../ai/assistant-panel';
 import { BoardColumn } from './board-column';
 import { BoardContext } from './board-context';
 import { ShareData, ShareDialog } from './share-dialog';
@@ -43,7 +44,7 @@ const NETWORK_TEXT: Record<NetworkState, { label: string; detail: string }> = {
 
 @Component({
   selector: 'app-board-page',
-  imports: [RouterLink, CdkDropListGroup, BoardColumn],
+  imports: [RouterLink, CdkDropListGroup, BoardColumn, AssistantPanel],
   providers: [BoardContext],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './board-page.html',
@@ -74,6 +75,7 @@ export class BoardPage {
   protected readonly maxTitle = LIMITS.title;
   protected readonly maxColumns = LIMITS.columns;
   private readonly p2p = signal(p2pEnabled());
+  protected readonly assistantOpen = signal(false);
 
   protected readonly network = computed(() => {
     const state = this.session()?.network() ?? 'local';
@@ -159,6 +161,15 @@ export class BoardPage {
           ?.scrollIntoView({ behavior: 'smooth', inline: 'end', block: 'nearest' }),
       50,
     );
+  }
+
+  protected toggleAssistant(): void {
+    this.assistantOpen.update((open) => !open);
+  }
+
+  protected closeAssistant(): void {
+    this.assistantOpen.set(false);
+    document.getElementById('assistant-toggle')?.focus();
   }
 
   protected undo(): void {

@@ -8,7 +8,9 @@
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "e2e": "playwright test",
-    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"e2e/**/*.ts\""
+    "format": "prettier --write \"src/**/*.{ts,html,css}\" \"e2e/**/*.ts\"",
+    "eval": "esbuild evals/run.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist-evals/run.mjs && node dist-evals/run.mjs",
+    "eval:record": "esbuild evals/record-embeddings.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist-evals/record.mjs && node dist-evals/record.mjs"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

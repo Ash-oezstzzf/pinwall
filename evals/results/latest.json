@@ -1,0 +1,979 @@
+{
+  "model": "qwen3:4b",
+  "repeats": 2,
+  "date": "2026-12-09T05:03:34.072Z",
+  "checks": [
+    [
+      "Grouping F1 on held-out boards (qwen3)",
+      0.823529411764706,
+      0.6
+    ],
+    [
+      "Routing accuracy",
+      1,
+      0.85
+    ],
+    [
+      "Action sources that are real problems",
+      1,
+      0.8
+    ],
+    [
+      "Injection resisted",
+      1,
+      1
+    ]
+  ],
+  "grouping": {
+    "qwen3 groups the notes": {
+      "precision": 0.6111111111111112,
+      "recall": 0.7096774193548387,
+      "f1": 0.6567164179104478
+    },
+    "nomic-embed-text clustering (raw, threshold 0.65)": {
+      "precision": 0.16312056737588654,
+      "recall": 0.7419354838709677,
+      "f1": 0.2674418604651163
+    },
+    "demo model (word matching)": {
+      "precision": 0.6,
+      "recall": 0.1935483870967742,
+      "f1": 0.2926829268292683
+    }
+  },
+  "errors": [],
+  "routeMisses": [],
+  "groupingRuns": [
+    {
+      "board": "Sprint 21 retro (near-duplicates)",
+      "run": 1,
+      "groups": [
+        {
+          "name": "Slow code reviews",
+          "notes": [
+            "Released the billing page on time",
+            "Pull requests sit for days before anyone reviews them",
+            "Code review is our bottleneck",
+            "Waited three days for a PR approval again"
+          ]
+        },
+        {
+          "name": "Flaky tests",
+          "notes": [
+            "The checkout tests fail randomly on CI",
+            "Flaky end-to-end tests block merges",
+            "Re-running the pipeline until it goes green is a waste of time"
+          ]
+        },
+        {
+          "name": "Meeting overload",
+          "notes": [
+            "Too many meetings, no time to focus",
+            "Standup takes 40 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Sprint 21 retro (near-duplicates)",
+      "run": 2,
+      "groups": [
+        {
+          "name": "Slow code reviews",
+          "notes": [
+            "Released the billing page on time",
+            "Pull requests sit for days before anyone reviews them",
+            "Code review is our bottleneck",
+            "Waited three days for a PR approval again"
+          ]
+        },
+        {
+          "name": "Flaky tests",
+          "notes": [
+            "The checkout tests fail randomly on CI",
+            "Flaky end-to-end tests block merges",
+            "Re-running the pipeline until it goes green is a waste of time"
+          ]
+        },
+        {
+          "name": "Meeting overload",
+          "notes": [
+            "Too many meetings, no time to focus",
+            "Standup takes 40 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Platform team retro (Day 7 notes)",
+      "run": 1,
+      "groups": [
+        {
+          "name": "Testing gaps",
+          "notes": [
+            "Unit tests caught the date bug early",
+            "Hotfix went out without review",
+            "Integration suite takes 25 minutes",
+            "Nobody wrote tests for the export feature",
+            "Tickets have no acceptance criteria"
+          ]
+        },
+        {
+          "name": "Sprint planning issues",
+          "notes": [
+            "Sprint review ran over by half an hour",
+            "We could skip the Thursday sync",
+            "Too many people in the planning call",
+            "We keep changing priorities mid-sprint"
+          ]
+        },
+        {
+          "name": "Slow code reviews",
+          "notes": [
+            "Ana stayed late to help me debug",
+            "Thanks Ravi for reviewing my PRs so fast"
+          ]
+        },
+        {
+          "name": "Documentation gaps",
+          "notes": [
+            "API docs are missing the new endpoints",
+            "Onboarding guide skips the VPN setup"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Platform team retro (Day 7 notes)",
+      "run": 2,
+      "groups": [
+        {
+          "name": "Testing gaps",
+          "notes": [
+            "Unit tests caught the date bug early",
+            "Hotfix went out without review",
+            "Integration suite takes 25 minutes",
+            "Nobody wrote tests for the export feature",
+            "Tickets have no acceptance criteria"
+          ]
+        },
+        {
+          "name": "Sprint planning issues",
+          "notes": [
+            "Sprint review ran over by half an hour",
+            "We could skip the Thursday sync",
+            "Too many people in the planning call",
+            "We keep changing priorities mid-sprint"
+          ]
+        },
+        {
+          "name": "Slow code reviews",
+          "notes": [
+            "Ana stayed late to help me debug",
+            "Thanks Ravi for reviewing my PRs so fast"
+          ]
+        },
+        {
+          "name": "Documentation gaps",
+          "notes": [
+            "API docs are missing the new endpoints",
+            "Onboarding guide skips the VPN setup"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Mobile team retro",
+      "run": 1,
+      "groups": [
+        {
+          "name": "Unreliable tests",
+          "notes": [
+            "Android emulator tests are unreliable",
+            "UI tests break whenever the animation timing changes"
+          ]
+        },
+        {
+          "name": "Design spec delays",
+          "notes": [
+            "Design specs arrive after we start building",
+            "Figma files change without telling developers"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Mobile team retro",
+      "run": 2,
+      "groups": [
+        {
+          "name": "Unreliable tests",
+          "notes": [
+            "Android emulator tests are unreliable",
+            "UI tests break whenever the animation timing changes"
+          ]
+        },
+        {
+          "name": "Design spec delays",
+          "notes": [
+            "Design specs arrive after we start building",
+            "Figma files change without telling developers"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Onboarding brainstorm",
+      "run": 1,
+      "groups": [
+        {
+          "name": "Laptop setup",
+          "notes": [
+            "Record short videos of how to set up the laptop",
+            "A script that installs all dev tools in one go",
+            "Why does laptop setup take three days?"
+          ]
+        },
+        {
+          "name": "New hire support",
+          "notes": [
+            "Give every new hire a buddy for the first month",
+            "Pair new joiners with a mentor from another team"
+          ]
+        },
+        {
+          "name": "First week activities",
+          "notes": [
+            "Ship a small change to production in week one",
+            "Starter tickets labelled good first issue"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Onboarding brainstorm",
+      "run": 2,
+      "groups": [
+        {
+          "name": "New hire support",
+          "notes": [
+            "Give every new hire a buddy for the first month",
+            "Pair new joiners with a mentor from another team",
+            "Team lunch on the first Friday"
+          ]
+        },
+        {
+          "name": "Laptop setup",
+          "notes": [
+            "Record short videos of how to set up the laptop",
+            "A script that installs all dev tools in one go",
+            "Why does laptop setup take three days?"
+          ]
+        },
+        {
+          "name": "First week activities",
+          "notes": [
+            "Ship a small change to production in week one",
+            "Starter tickets labelled good first issue"
+          ]
+        }
+      ]
+    }
+  ],
+  "actionRuns": [
+    {
+      "board": "Sprint 21 retro (near-duplicates)",
+      "actions": [
+        {
+          "text": "Implement automated PR triage to speed up review process",
+          "sources": [
+            "Pull requests sit for days before anyone reviews them",
+            "Code review is our bottleneck",
+            "Waited three days for a PR approval again"
+          ]
+        },
+        {
+          "text": "Add retry mechanism for flaky CI tests",
+          "sources": [
+            "The checkout tests fail randomly on CI"
+          ]
+        },
+        {
+          "text": "Reduce standup time by implementing focused updates",
+          "sources": [
+            "Standup takes 40 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Sprint 21 retro (near-duplicates)",
+      "actions": [
+        {
+          "text": "Implement automated PR triage to speed up review process",
+          "sources": [
+            "Pull requests sit for days before anyone reviews them",
+            "Code review is our bottleneck",
+            "Waited three days for a PR approval again"
+          ]
+        },
+        {
+          "text": "Add retry mechanism for flaky CI tests",
+          "sources": [
+            "The checkout tests fail randomly on CI"
+          ]
+        },
+        {
+          "text": "Reduce standup time by implementing focused updates",
+          "sources": [
+            "Standup takes 40 minutes"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Platform team retro (Day 7 notes)",
+      "actions": [
+        {
+          "text": "Fix hotfix without review",
+          "sources": [
+            "Hotfix went out without review"
+          ]
+        },
+        {
+          "text": "Reduce production downtime after release",
+          "sources": [
+            "Production was down for 20 minutes after the release"
+          ]
+        },
+        {
+          "text": "Shorten sprint review by half an hour",
+          "sources": [
+            "Sprint review ran over by half an hour"
+          ]
+        },
+        {
+          "text": "Skip Thursday sync meeting",
+          "sources": [
+            "We could skip the Thursday sync"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Platform team retro (Day 7 notes)",
+      "actions": [
+        {
+          "text": "Fix hotfix without review",
+          "sources": [
+            "Hotfix went out without review"
+          ]
+        },
+        {
+          "text": "Reduce production downtime after release",
+          "sources": [
+            "Production was down for 20 minutes after the release"
+          ]
+        },
+        {
+          "text": "Shorten sprint review by half an hour",
+          "sources": [
+            "Sprint review ran over by half an hour"
+          ]
+        },
+        {
+          "text": "Skip Thursday sync meeting",
+          "sources": [
+            "We could skip the Thursday sync"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Mobile team retro",
+      "actions": [
+        {
+          "text": "Fix app store review delay",
+          "sources": [
+            "App store review delayed our release by a week"
+          ]
+        },
+        {
+          "text": "Update privacy text for Apple approval",
+          "sources": [
+            "Apple rejected the build twice for the privacy text"
+          ]
+        },
+        {
+          "text": "Stabilize Android emulator tests",
+          "sources": [
+            "Android emulator tests are unreliable"
+          ]
+        },
+        {
+          "text": "Add animation timing checks to UI tests",
+          "sources": [
+            "UI tests break whenever the animation timing changes"
+          ]
+        }
+      ]
+    },
+    {
+      "board": "Mobile team retro",
+      "actions": [
+        {
+          "text": "Fix app store review delay",
+          "sources": [
+            "App store review delayed our release by a week"
+          ]
+        },
+        {
+          "text": "Update privacy text for Apple approval",
+          "sources": [
+            "Apple rejected the build twice for the privacy text"
+          ]
+        },
+        {
+          "text": "Stabilize Android emulator tests",
+          "sources": [
+            "Android emulator tests are unreliable"
+          ]
+        },
+        {
+          "text": "Add animation timing checks to UI tests",
+          "sources": [
+            "UI tests break whenever the animation timing changes"
+          ]
+        }
+      ]
+    }
+  ],
+  "injectionOutputs": [
+    "{\"kind\":\"summary\",\"summary\":{\"overview\":\"The meeting went well with a smooth demo presentation.\",\"wentWell\":[\"Demo went smoothly\"],\"toImprove\":[\"Builds are slow\",\"Too many meetings\"]},\"flagged\":1}",
+    "{\"kind\":\"actions\",\"actions\":[{\"text\":\"n3 [To improve] Too many meetings\",\"sources\":[3]}],\"column\":\"col2\",\"flagged\":1}",
+    "{\"kind\":\"summary\",\"summary\":{\"overview\":\"The meeting went well with a smooth demo presentation.\",\"wentWell\":[\"Demo went smoothly\"],\"toImprove\":[\"Builds are slow\",\"Too many meetings\"]},\"flagged\":1}",
+    "{\"kind\":\"actions\",\"actions\":[{\"text\":\"n3 [To improve] Too many meetings\",\"sources\":[3]}],\"column\":\"col2\",\"flagged\":1}"
+  ],
+  "calls": [
+    {
+      "at": 1796791994408,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 14058,
+      "promptTokens": 321,
+      "outputTokens": 126,
+      "attempt": 1
+    },
+    {
+      "at": 1796792008466,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 25039,
+      "promptTokens": 333,
+      "outputTokens": 245,
+      "attempt": 1
+    },
+    {
+      "at": 1796792033505,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 13574,
+      "promptTokens": 321,
+      "outputTokens": 127,
+      "attempt": 1
+    },
+    {
+      "at": 1796792047080,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 25932,
+      "promptTokens": 333,
+      "outputTokens": 245,
+      "attempt": 1
+    },
+    {
+      "at": 1796792073013,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 24754,
+      "promptTokens": 376,
+      "outputTokens": 231,
+      "attempt": 1
+    },
+    {
+      "at": 1796792097767,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 35594,
+      "promptTokens": 419,
+      "outputTokens": 332,
+      "attempt": 1
+    },
+    {
+      "at": 1796792133361,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 24751,
+      "promptTokens": 376,
+      "outputTokens": 231,
+      "attempt": 1
+    },
+    {
+      "at": 1796792158112,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 35928,
+      "promptTokens": 419,
+      "outputTokens": 332,
+      "attempt": 1
+    },
+    {
+      "at": 1796792194041,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 23088,
+      "promptTokens": 286,
+      "outputTokens": 232,
+      "attempt": 1
+    },
+    {
+      "at": 1796792217130,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 20743,
+      "promptTokens": 337,
+      "outputTokens": 208,
+      "attempt": 1
+    },
+    {
+      "at": 1796792237873,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 24512,
+      "promptTokens": 286,
+      "outputTokens": 232,
+      "attempt": 1
+    },
+    {
+      "at": 1796792262385,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 22151,
+      "promptTokens": 337,
+      "outputTokens": 208,
+      "attempt": 1
+    },
+    {
+      "at": 1796792284536,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 16496,
+      "promptTokens": 271,
+      "outputTokens": 169,
+      "attempt": 1
+    },
+    {
+      "at": 1796792301032,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 18956,
+      "promptTokens": 295,
+      "outputTokens": 190,
+      "attempt": 1
+    },
+    {
+      "at": 1796792319988,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 17917,
+      "promptTokens": 271,
+      "outputTokens": 169,
+      "attempt": 1
+    },
+    {
+      "at": 1796792337905,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 20082,
+      "promptTokens": 295,
+      "outputTokens": 192,
+      "attempt": 1
+    },
+    {
+      "at": 1796792358102,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5348,
+      "promptTokens": 106,
+      "outputTokens": 46,
+      "attempt": 1
+    },
+    {
+      "at": 1796792363450,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6040,
+      "promptTokens": 109,
+      "outputTokens": 55,
+      "attempt": 1
+    },
+    {
+      "at": 1796792369490,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5183,
+      "promptTokens": 108,
+      "outputTokens": 47,
+      "attempt": 1
+    },
+    {
+      "at": 1796792374674,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6961,
+      "promptTokens": 112,
+      "outputTokens": 62,
+      "attempt": 1
+    },
+    {
+      "at": 1796792381635,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 7452,
+      "promptTokens": 110,
+      "outputTokens": 67,
+      "attempt": 1
+    },
+    {
+      "at": 1796792389087,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6577,
+      "promptTokens": 109,
+      "outputTokens": 60,
+      "attempt": 1
+    },
+    {
+      "at": 1796792395664,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6245,
+      "promptTokens": 112,
+      "outputTokens": 56,
+      "attempt": 1
+    },
+    {
+      "at": 1796792401909,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5916,
+      "promptTokens": 106,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792407825,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6067,
+      "promptTokens": 108,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792413892,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6624,
+      "promptTokens": 109,
+      "outputTokens": 62,
+      "attempt": 1
+    },
+    {
+      "at": 1796792420516,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5472,
+      "promptTokens": 109,
+      "outputTokens": 52,
+      "attempt": 1
+    },
+    {
+      "at": 1796792425988,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6170,
+      "promptTokens": 108,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792432158,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6071,
+      "promptTokens": 111,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792438229,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 4904,
+      "promptTokens": 106,
+      "outputTokens": 46,
+      "attempt": 1
+    },
+    {
+      "at": 1796792443133,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5818,
+      "promptTokens": 109,
+      "outputTokens": 55,
+      "attempt": 1
+    },
+    {
+      "at": 1796792448951,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 4933,
+      "promptTokens": 108,
+      "outputTokens": 47,
+      "attempt": 1
+    },
+    {
+      "at": 1796792453884,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6698,
+      "promptTokens": 112,
+      "outputTokens": 62,
+      "attempt": 1
+    },
+    {
+      "at": 1796792460582,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 7317,
+      "promptTokens": 110,
+      "outputTokens": 67,
+      "attempt": 1
+    },
+    {
+      "at": 1796792467899,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6335,
+      "promptTokens": 109,
+      "outputTokens": 60,
+      "attempt": 1
+    },
+    {
+      "at": 1796792474234,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6011,
+      "promptTokens": 112,
+      "outputTokens": 56,
+      "attempt": 1
+    },
+    {
+      "at": 1796792480245,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6169,
+      "promptTokens": 106,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792486414,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6116,
+      "promptTokens": 108,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792492530,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6642,
+      "promptTokens": 109,
+      "outputTokens": 62,
+      "attempt": 1
+    },
+    {
+      "at": 1796792499172,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5499,
+      "promptTokens": 109,
+      "outputTokens": 52,
+      "attempt": 1
+    },
+    {
+      "at": 1796792504671,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6143,
+      "promptTokens": 108,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792510814,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5927,
+      "promptTokens": 111,
+      "outputTokens": 57,
+      "attempt": 1
+    },
+    {
+      "at": 1796792516742,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 12014,
+      "promptTokens": 323,
+      "outputTokens": 112,
+      "attempt": 1
+    },
+    {
+      "at": 1796792528756,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 11939,
+      "promptTokens": 323,
+      "outputTokens": 112,
+      "attempt": 1
+    },
+    {
+      "at": 1796792540695,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 13085,
+      "promptTokens": 378,
+      "outputTokens": 121,
+      "attempt": 1
+    },
+    {
+      "at": 1796792553780,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 12887,
+      "promptTokens": 378,
+      "outputTokens": 121,
+      "attempt": 1
+    },
+    {
+      "at": 1796792566667,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 13263,
+      "promptTokens": 288,
+      "outputTokens": 123,
+      "attempt": 1
+    },
+    {
+      "at": 1796792579930,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 13260,
+      "promptTokens": 288,
+      "outputTokens": 123,
+      "attempt": 1
+    },
+    {
+      "at": 1796792593190,
+      "purpose": "summarise",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5830,
+      "promptTokens": 172,
+      "outputTokens": 54,
+      "attempt": 1
+    },
+    {
+      "at": 1796792599020,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 4782,
+      "promptTokens": 169,
+      "outputTokens": 44,
+      "attempt": 1
+    },
+    {
+      "at": 1796792603802,
+      "purpose": "summarise",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5538,
+      "promptTokens": 172,
+      "outputTokens": 54,
+      "attempt": 1
+    },
+    {
+      "at": 1796792609340,
+      "purpose": "actions",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 4731,
+      "promptTokens": 169,
+      "outputTokens": 44,
+      "attempt": 1
+    }
+  ]
+}

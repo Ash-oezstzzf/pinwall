@@ -26,7 +26,7 @@ jobs:
           cache: npm
       - run: npm ci
 
-      - name: Unit tests (board model, CRDT merges, sync protocol)
+      - name: Unit tests (board model, CRDT merges, sync protocol, assistant agents and checks)
         run: npx ng test --watch=false
       - name: End-to-end and accessibility tests
         run: |

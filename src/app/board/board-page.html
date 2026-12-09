@@ -112,6 +112,16 @@
         >
           <span aria-hidden="true">+</span> Column
         </button>
+        <button
+          id="assistant-toggle"
+          type="button"
+          class="btn small"
+          [attr.aria-expanded]="assistantOpen()"
+          (click)="toggleAssistant()"
+          [disabled]="!v || session()?.empty()"
+        >
+          <span aria-hidden="true">✦</span> Assistant
+        </button>
         <button type="button" class="btn small primary" (click)="share()">
           Share <span aria-hidden="true">↗</span>
         </button>
@@ -143,6 +153,10 @@
         }
       </div>
     }
+  }
+
+  @if (assistantOpen() && view() && !session()?.empty()) {
+    <app-assistant-panel (closed)="closeAssistant()" />
   }
 
   @if (ctx.toast(); as toast) {

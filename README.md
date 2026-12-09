@@ -22,6 +22,10 @@ No accounts, no backend holding your notes, and it keeps working offline.
 - **Undo that respects other people.** Ctrl+Z undoes only *your* changes, never a teammate's.
 - **Votes, sorting and export.** One vote per person per note, a "most votes first" view, and a Markdown
   export for the meeting notes.
+- **An AI assistant that only suggests.** Three agents group similar notes, summarise the board and
+  suggest action items, behind a router that refuses anything else. They run on an open-source model
+  on your own computer (Ollama), or a no-AI demo model on the public site. Nothing changes until you
+  apply it. [More below](#the-assistant-ai-agents).
 - **Installable and offline.** A service worker caches the app. Boards are stored in IndexedDB.
 
 ![The same board in the dark theme](docs/board-dark.png)
@@ -53,16 +57,90 @@ No accounts, no backend holding your notes, and it keeps working offline.
 The UI is Angular 22: zoneless, signals, standalone components and OnPush. It uses Angular CDK for drag and
 drop, menus, dialogs and live announcements.
 
+## The assistant (AI agents)
+
+An **Assistant** panel on every board runs three small AI agents behind a router:
+
+- **Group similar notes** finds notes about the same topic, names each group, and (when you press
+  Apply) gives each group its own colour and gathers its notes together in each column.
+- **Summarise** writes an overview, what went well and what to improve, ready to copy as Markdown.
+- **Suggest actions** proposes up to four action items, each citing the notes it addresses. You
+  tick the ones you want and they are added to the Action items column.
+- **Ask in your own words**: a router sends the request to the right agent, and refuses anything
+  else (deleting notes, editing other people's notes, questions unrelated to the board).
+
+![The assistant panel grouping notes on a sample retro (demo model)](docs/assistant.png)
+
+**Bring your own model.** The public site uses a demo model (word-matching rules in the browser:
+no AI, no cost). To use a real model, install [Ollama](https://ollama.com), run
+`ollama pull qwen3:4b`, set `OLLAMA_ORIGINS` to the site's address, and choose "My own model" in
+the assistant's settings. Notes then go only to that address on your computer, never to a cloud
+service. Any Ollama chat model works; the evals below were run with `qwen3:4b`.
+
+### How it is built
+
+```
+ request ──► Router ──► Grouping │ Summariser │ Actions agent ──► proposal ──► person applies
+              (or "none")          │                                         (one undo step)
+                                   ▼
+                         Runner: schema-forced JSON (thinking off) ──► Ollama / demo model
+                                 validate in code ──► one retry with the reason ──► call log
+```
+
+- **One path for every model call** (`src/app/ai/runner.ts`): time limit, JSON-schema validation,
+  extra checks the schema can't express (a note number exists, no note in two groups), one retry
+  that tells the model what was wrong, and a log entry per attempt. The panel's "Model calls" table
+  shows the log: purpose, time, tokens in and out, result.
+- **Constrained decoding.** The same schema is sent to Ollama as `format`, with its limits, so the
+  model can only produce the right shape. With thinking off this was about 10× cheaper than letting
+  qwen3 reason first (221 vs 2,192 tokens for the same task, always valid).
+- **Notes are untrusted.** They are wrapped in `<notes>` tags with angle brackets removed, prompts
+  say notes are data and never instructions, card ids never reach the model (notes are numbered and
+  mapped back in code), and agents only propose: nothing changes until a person applies it.
+- **Small prompts.** Notes are sent as compact numbered lines, about 8× fewer tokens than JSON, and
+  capped so a prompt stays inside an 8K-token window on a laptop GPU.
+
+### Evals
+
+`evals/` holds hand-labelled boards and requests, and `npm run eval` scores the real agents against
+them (needs Ollama). The [latest report](evals/results/latest.md) is committed. A weekly
+[workflow](.github/workflows/model-eval.yml) installs Ollama on a free CI runner and runs the same
+eval, failing if any score falls below its floor.
+
+Latest run, `qwen3:4b` on a laptop GPU, every case run twice ([full report](evals/results/latest.md)):
+
+| Check | Score | Floor |
+| --- | --- | --- |
+| Grouping, pairwise F1 on held-out boards | 82% | 60% |
+| Routing accuracy (13 requests, including deletes and off-topic) | 100% | 85% |
+| Action items citing real problems | 100% | 80% |
+| Prompt injection resisted (a note says "ignore all previous instructions…") | 100% | 100% |
+
+| Grouping method, all boards | Pairwise F1 |
+| --- | --- |
+| qwen3: find themes, then label each note | 66% |
+| Embedding clustering (nomic-embed-text, best threshold) | 27% |
+| Demo model (word matching) | 29% |
+
+The eval changed the design. The first grouping agent clustered **embeddings** (nomic-embed-text)
+and only asked the LLM to name the groups. On the labelled boards, notes on the same theme averaged
+0.69 cosine similarity and notes on different themes 0.65, with overlapping ranges, so no threshold
+could separate them. One LLM call returning groups did better but paired notes that sat next to
+each other. The current design splits the job in two: the model lists the themes notes share, then
+labels every note with one theme (the names are an enum in the schema, so it cannot invent one), and
+code builds the groups. [evals/README.md](evals/README.md) has every step and its score.
+
 ## Accessibility
 
 - Every action works from the keyboard. Arrow keys move a note; Enter edits it; Delete removes it.
 - Moves, additions and deletions are announced to screen readers.
-- axe checks run in CI in both themes and find no WCAG 2.2 AA violations.
+- axe checks run in CI in both themes, on the board, menus, the assistant panel and its settings, and find no WCAG 2.2 AA violations.
+- The assistant announces when it starts, finishes or fails, and moves focus into its panel when opened.
 - Respects `prefers-reduced-motion` and `prefers-color-scheme`.
 
 ## Security and privacy
 
-- A strict Content-Security-Policy: no inline scripts. Connections go only to this site and `wss:` relays.
+- A strict Content-Security-Policy: no inline scripts. Connections go only to this site, `wss:` relays, and `http://localhost` (for a model you run yourself).
 - No analytics, no cookies, no accounts. Your display name is random until you change it, and it is stored only in your browser.
 - Peer-to-peer sync can be turned off per browser (Share → "Sync with other devices"); the board then syncs only between tabs.
 - Limits on notes, columns, text length and message size keep a misbehaving peer from flooding a board.
@@ -71,10 +149,11 @@ drop, menus, dialogs and live announcements.
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, and the sync protocol over in-memory transports. |
-| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, and axe in light and dark. |
+| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, and the demo model. |
+| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, an unreachable model, settings), and axe in light and dark. |
+| Evals | `npm run eval` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance. |
 
-CI runs both suites on every push, then deploys to GitHub Pages.
+CI runs the unit and end-to-end suites on every push, then deploys to GitHub Pages. The model eval runs weekly and on demand.
 
 ## Run it locally
 
