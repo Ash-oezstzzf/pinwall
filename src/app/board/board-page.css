@@ -140,6 +140,10 @@
 /* The wall: columns side by side, scrolling sideways when they don't fit. */
 .wall {
   --column-width: 300px;
+  /* Contain absolutely positioned children (screen-reader labels, swatch inputs):
+     without this they are placed against <body>, escape the sideways scroll and
+     make the whole page wider than a phone screen. */
+  position: relative;
   display: flex;
   align-items: stretch;
   gap: 1.3rem;

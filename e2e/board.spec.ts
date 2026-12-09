@@ -205,3 +205,22 @@ for (const theme of ['light', 'dark'] as const) {
     expect(home.violations).toEqual([]);
   });
 }
+
+test('fits a phone screen: only the column strip scrolls sideways', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open a sample retro' }).click();
+  await expect(column(page, 'Went well').locator('app-note-card')).toHaveCount(3);
+  const widths = () =>
+    page.evaluate(() => ({
+      page: document.documentElement.scrollWidth,
+      screen: document.documentElement.clientWidth,
+    }));
+  // Hidden labels inside the columns once stretched the page to 700px on a 375px phone.
+  const closed = await widths();
+  expect(closed.page).toBeLessThanOrEqual(closed.screen);
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await expect(page.getByRole('heading', { name: 'Assistant' })).toBeVisible();
+  const open = await widths();
+  expect(open.page).toBeLessThanOrEqual(open.screen);
+});
