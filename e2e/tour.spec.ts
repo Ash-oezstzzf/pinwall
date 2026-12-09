@@ -28,10 +28,14 @@ test('the home tour walks through the page and gives focus back at the end', asy
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('ArrowRight');
   await expect(heading(page)).toHaveText('Pick a starting layout');
-  // The highlighted element is the one the step talks about.
-  const hole = await page.locator('app-tour .hole').boundingBox();
-  const templates = await page.locator('[data-tour="templates"]').boundingBox();
-  expect(Math.abs(hole!.y - templates!.y)).toBeLessThan(12);
+  // The highlighted element is the one the step talks about (once the spotlight has slid there).
+  await expect
+    .poll(async () => {
+      const hole = await page.locator('app-tour .hole').boundingBox();
+      const templates = await page.locator('[data-tour="templates"]').boundingBox();
+      return Math.abs(hole!.y - templates!.y);
+    })
+    .toBeLessThan(12);
 
   // Esc ends it; focus returns to the help button and the dot is gone for good.
   await page.keyboard.press('Escape');
@@ -77,6 +81,8 @@ test('focus stays inside the tour card', async ({ page }) => {
   await page.goto('./');
   await help(page).click();
   await page.keyboard.press('ArrowRight');
+  await expect(heading(page)).toHaveText('Name your board');
+  await expect(heading(page)).toBeFocused();
   for (let i = 0; i < 6; i++) {
     await page.keyboard.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('app-tour'))).toBe(true);

@@ -29,7 +29,7 @@ No accounts, no backend holding your notes, and it keeps working offline.
 - **A guided tour.** The **?** button walks through the page it is on: what each control does, with a
   spotlight on it. The home tour can carry on into a sample board. It is a focus-trapped dialog, works
   with the keyboard (arrow keys, Esc), docks above the content on phones, and skips steps for things the
-  board does not show yet. Built in about 300 lines on Angular CDK, with no tour library.
+  board does not show yet. Built on Angular CDK in under 500 lines, styles included, with no tour library.
 - **Installable and offline.** A service worker caches the app. Boards are stored in IndexedDB.
 
 ![The same board in the dark theme](docs/board-dark.png)
