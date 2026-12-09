@@ -277,6 +277,8 @@ legend {
 }
 .how li {
   display: grid;
+  /* Keep the number and text at the top when a shorter step shares a row with taller ones. */
+  align-content: start;
   gap: 0.4rem;
   padding-top: 0.8rem;
   border-top: 2.5px solid var(--line);

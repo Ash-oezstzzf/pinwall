@@ -1,4 +1,8 @@
-<main id="main" class="board-page">
+<main
+  id="main"
+  class="board-page"
+  [class.with-assistant]="assistantOpen() && view() && !session()?.empty()"
+>
   @if (problem(); as problem) {
     <section class="notice" aria-labelledby="notice-title">
       <span class="pin" aria-hidden="true"></span>

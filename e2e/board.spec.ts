@@ -224,3 +224,15 @@ test('fits a phone screen: only the column strip scrolls sideways', async ({ pag
   const open = await widths();
   expect(open.page).toBeLessThanOrEqual(open.screen);
 });
+
+test('on a wide screen the assistant sits beside the toolbar, not over it', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Open a sample retro' }).click();
+  await page.getByRole('button', { name: 'Assistant' }).click();
+  await expect(page.getByRole('heading', { name: 'Assistant' })).toBeVisible();
+  // Share is the last toolbar button; it must end before the panel starts.
+  const share = await page.getByRole('button', { name: /Share/ }).first().boundingBox();
+  const panel = await page.locator('.assistant').boundingBox();
+  expect(share!.x + share!.width).toBeLessThan(panel!.x);
+});

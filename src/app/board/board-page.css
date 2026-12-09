@@ -5,6 +5,13 @@
   min-height: calc(100vh - 140px);
   padding: 1.2rem clamp(0.75rem, 2.5vw, 2rem) 2.5rem;
 }
+/* On wide screens the assistant sits beside the board instead of covering the toolbar.
+   400px panel + its right offset + a gap; matches assistant-panel.css. */
+@media (min-width: 1000px) {
+  .board-page.with-assistant {
+    padding-right: calc(400px + clamp(0.5rem, 1.5vw, 1.25rem) + 1.25rem);
+  }
+}
 
 .board-bar {
   display: flex;
