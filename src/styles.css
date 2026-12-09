@@ -59,7 +59,9 @@
   --ink-soft: #c2bbad;
   --line: #e9e4d8;
   --line-soft: rgba(233, 228, 216, 0.3);
-  --grid: rgba(233, 228, 216, 0.08);
+  /* Two dot colours at night: the accent coral, and periwinkle between them. */
+  --grid: rgba(255, 107, 74, 0.42);
+  --grid-2: rgba(143, 162, 255, 0.3);
   --shadow: #000000;
   --accent: #ff6b4a;
   --accent-ink: #17161c;
@@ -98,6 +100,14 @@ body {
   background-color: var(--paper);
   background-image: radial-gradient(var(--grid) 1.2px, transparent 1.3px);
   background-size: 22px 22px;
+}
+:root[data-theme='dark'] body {
+  background-image:
+    radial-gradient(var(--grid) 1.3px, transparent 1.6px),
+    radial-gradient(var(--grid-2) 1.1px, transparent 1.4px);
+  background-position:
+    0 0,
+    11px 11px;
 }
 
 h1,
