@@ -27,6 +27,7 @@
         <label class="visually-hidden" for="board-title">Board name</label>
         <input
           id="board-title"
+          data-tour="title"
           class="board-title"
           [value]="v?.title ?? ''"
           [maxLength]="maxTitle"
@@ -35,7 +36,7 @@
           (change)="rename($event)"
           (keydown)="titleKey($event)"
         />
-        <div class="board-meta">
+        <div class="board-meta" data-tour="status">
           <span class="net net-{{ network().state }}" [title]="network().detail">
             <span class="net-dot" aria-hidden="true"></span>
             <span class="mono">{{ network().label }}</span>
@@ -69,7 +70,7 @@
       </div>
 
       <div class="tools" role="toolbar" aria-label="Board tools">
-        <div class="tool-group">
+        <div class="tool-group" data-tour="undo">
           <button
             type="button"
             class="btn small icon"
@@ -95,6 +96,7 @@
           type="button"
           class="btn small"
           [attr.aria-pressed]="ctx.sort() === 'votes'"
+          data-tour="sort"
           (click)="toggleSort()"
           [disabled]="!v"
         >
@@ -103,6 +105,7 @@
         <button
           type="button"
           class="btn small"
+          data-tour="export"
           (click)="exportMarkdown()"
           [disabled]="!v || session()?.empty()"
         >
@@ -111,6 +114,7 @@
         <button
           type="button"
           class="btn small"
+          data-tour="add-column"
           (click)="addColumn()"
           [disabled]="!v || session()?.empty() || v.columns.length >= maxColumns"
         >
@@ -118,6 +122,7 @@
         </button>
         <button
           id="assistant-toggle"
+          data-tour="assistant"
           type="button"
           class="btn small"
           [attr.aria-expanded]="assistantOpen()"
@@ -126,7 +131,7 @@
         >
           <span aria-hidden="true">✦</span> Assistant
         </button>
-        <button type="button" class="btn small primary" (click)="share()">
+        <button type="button" class="btn small primary" data-tour="share" (click)="share()">
           Share <span aria-hidden="true">↗</span>
         </button>
       </div>

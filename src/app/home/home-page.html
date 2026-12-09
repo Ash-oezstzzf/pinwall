@@ -10,7 +10,7 @@
 
       <form class="sheet" (submit)="create($event)" aria-labelledby="create-title">
         <h2 id="create-title" class="sheet-title">Start a board</h2>
-        <label class="field">
+        <label class="field" data-tour="board-name">
           Board name
           <input
             class="input"
@@ -22,7 +22,7 @@
             (input)="title.set($any($event.target).value)"
           />
         </label>
-        <fieldset class="templates">
+        <fieldset class="templates" data-tour="templates">
           <legend>Template</legend>
           @for (t of templates; track t.id) {
             <label class="template" [class.selected]="template() === t.id">
@@ -48,7 +48,7 @@
         @if (error()) {
           <p class="error" role="alert">{{ error() }}</p>
         }
-        <div class="sheet-actions">
+        <div class="sheet-actions" data-tour="create">
           <button type="submit" class="btn primary" [disabled]="busy()">
             Create board <span aria-hidden="true">→</span>
           </button>
@@ -84,7 +84,7 @@
     </div>
   </section>
 
-  <section class="boards" aria-labelledby="boards-title">
+  <section class="boards" aria-labelledby="boards-title" data-tour="your-boards">
     <div class="section-head">
       <h2 id="boards-title">Your boards</h2>
       <span class="mono muted">on this device</span>

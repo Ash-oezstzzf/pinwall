@@ -18,6 +18,8 @@ import { firstValueFrom } from 'rxjs';
 import { LIMITS } from '../core/board-model';
 import { BoardSession, NetworkState, p2pEnabled, setP2pEnabled } from '../core/board-session';
 import { isBoardId, isBoardKey } from '../core/ids';
+import { BOARD_TOUR } from '../shared/tour-steps';
+import { TourService } from '../shared/tour.service';
 import { RecentBoardsService } from '../core/recent-boards.service';
 import { AssistantPanel } from '../ai/assistant-panel';
 import { BoardColumn } from './board-column';
@@ -117,7 +119,17 @@ export class BoardPage {
       untracked(() => this.session())?.setIdentity(name, color);
     });
 
+    // The tour: registered for this page, and started here if the home tour led to this board.
+    const tour = inject(TourService);
+    const unregisterTour = tour.register(BOARD_TOUR);
+    effect(() => {
+      const session = this.session();
+      if (!session?.loaded() || !this.view() || session.empty()) return;
+      if (untracked(() => tour.takeQueued())) setTimeout(() => tour.start(), 300);
+    });
+
     inject(DestroyRef).onDestroy(() => {
+      unregisterTour();
       this.ctx.dismissToast();
       this.titleService.setTitle('Pinwall · live boards, peer to peer');
     });

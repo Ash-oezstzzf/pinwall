@@ -1,6 +1,6 @@
 import { Dialog } from '@angular/cdk/dialog';
 import { DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { firstValueFrom } from 'rxjs';
 import { LIMITS, TEMPLATES, TemplateId } from '../core/board-model';
@@ -9,6 +9,8 @@ import { BOARD_ID_LENGTH, BOARD_KEY_LENGTH, randomId } from '../core/ids';
 import { ProfileService } from '../core/profile.service';
 import { RecentBoard, RecentBoardsService } from '../core/recent-boards.service';
 import { ConfirmData, ConfirmDialog } from '../shared/confirm-dialog';
+import { homeTour } from '../shared/tour-steps';
+import { TourService } from '../shared/tour.service';
 
 @Component({
   selector: 'app-home-page',
@@ -32,6 +34,17 @@ export class HomePage {
   protected readonly template = signal<TemplateId>('retro');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+
+  constructor() {
+    const tour = inject(TourService);
+    const unregister = tour.register(
+      homeTour(() => {
+        tour.queueNextPage();
+        void this.create(new Event('submit'), true);
+      }),
+    );
+    inject(DestroyRef).onDestroy(unregister);
+  }
 
   async create(event: Event, sample = false): Promise<void> {
     event.preventDefault();

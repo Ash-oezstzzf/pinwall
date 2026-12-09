@@ -1,6 +1,7 @@
 @let c = card();
 <article
   class="note note-{{ c.color }}"
+  data-tour="note"
   [class.editing]="editors().length > 0"
   [style.--ring]="editors()[0]?.color"
   [attr.aria-label]="label()"

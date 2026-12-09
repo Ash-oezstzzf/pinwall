@@ -26,6 +26,10 @@ No accounts, no backend holding your notes, and it keeps working offline.
   suggest action items, behind a router that refuses anything else. They run on an open-source model
   on your own computer (Ollama), or a no-AI demo model on the public site. Nothing changes until you
   apply it. [More below](#the-assistant-ai-agents).
+- **A guided tour.** The **?** button walks through the page it is on: what each control does, with a
+  spotlight on it. The home tour can carry on into a sample board. It is a focus-trapped dialog, works
+  with the keyboard (arrow keys, Esc), docks above the content on phones, and skips steps for things the
+  board does not show yet. Built in about 300 lines on Angular CDK, with no tour library.
 - **Installable and offline.** A service worker caches the app. Boards are stored in IndexedDB.
 
 ![The same board in the dark theme](docs/board-dark.png)

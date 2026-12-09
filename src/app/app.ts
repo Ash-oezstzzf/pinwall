@@ -5,10 +5,12 @@ import { ProfileService } from './core/profile.service';
 import { ThemeService } from './core/theme.service';
 import { ProfileDialog } from './shared/profile-dialog';
 import { PinLogo } from './shared/pin-logo';
+import { Tour } from './shared/tour';
+import { TourService } from './shared/tour.service';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, PinLogo],
+  imports: [RouterOutlet, RouterLink, PinLogo, Tour],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
@@ -19,8 +21,22 @@ import { PinLogo } from './shared/pin-logo';
       </a>
       <span class="tagline mono">peer to peer · offline · no accounts</span>
       <div class="actions">
+        @if (tour.available()) {
+          <button
+            type="button"
+            class="btn small icon help"
+            data-tour="help"
+            [class.fresh]="!tour.seen()"
+            (click)="tour.start()"
+            aria-label="Help: take a tour of this page"
+            title="Help: take a tour of this page"
+          >
+            <span aria-hidden="true">?</span>
+          </button>
+        }
         <button
           type="button"
+          data-tour="profile"
           class="btn small me"
           (click)="editProfile()"
           [attr.aria-label]="'You appear as ' + profile.profile().name + '. Change name or colour'"
@@ -31,6 +47,7 @@ import { PinLogo } from './shared/pin-logo';
         <button
           type="button"
           class="btn small icon"
+          data-tour="theme"
           (click)="theme.toggle()"
           [attr.aria-label]="
             theme.theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'
@@ -41,6 +58,7 @@ import { PinLogo } from './shared/pin-logo';
       </div>
     </header>
     <router-outlet />
+    <app-tour />
     <footer class="foot mono">
       <span>Boards live in your browser and travel peer to peer, end-to-end encrypted.</span>
       <a href="https://github.com/Ash-oezstzzf/pinwall" rel="noopener noreferrer" target="_blank"
@@ -95,6 +113,23 @@ import { PinLogo } from './shared/pin-logo';
       gap: 0.5rem;
       margin-left: auto;
     }
+    .help {
+      position: relative;
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    /* Until the first tour, a small dot invites people to try it. */
+    .help.fresh::after {
+      content: '';
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 10px;
+      height: 10px;
+      border: 2px solid var(--paper);
+      border-radius: 50%;
+      background: var(--accent);
+    }
     .dot {
       width: 14px;
       height: 14px;
@@ -137,6 +172,7 @@ import { PinLogo } from './shared/pin-logo';
 export class App {
   protected readonly theme = inject(ThemeService);
   protected readonly profile = inject(ProfileService);
+  protected readonly tour = inject(TourService);
   private readonly dialog = inject(Dialog);
 
   editProfile(): void {

@@ -1,6 +1,6 @@
 @let col = column();
 <section class="column" [attr.aria-labelledby]="'col-' + col.id">
-  <header class="column-head">
+  <header class="column-head" data-tour="column-head">
     @if (renaming()) {
       <input
         #renameInput
@@ -33,7 +33,7 @@
     </button>
   </header>
 
-  <form class="composer" (submit)="add($event)">
+  <form class="composer" data-tour="composer" (submit)="add($event)">
     <label class="visually-hidden" [for]="'new-' + col.id">New note in {{ col.title }}</label>
     <textarea
       #composer
