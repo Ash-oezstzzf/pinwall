@@ -1,0 +1,19 @@
+{
+  "siteUrl": "https://ash-oezstzzf.github.io/pinwall/",
+  "siteName": "Pinwall",
+  "locale": "en_GB",
+  "image": "og-image.png",
+  "imageAlt": "A Pinwall retro board with three columns of colourful sticky notes",
+  "pages": [
+    {
+      "path": "",
+      "title": "Pinwall: a live board for teams, peer to peer",
+      "description": "Retros, kanban and brainstorms that sync between everyone's browsers in real time. No sign-up, no server holding your notes, and it works offline."
+    }
+  ],
+  "fallback": {
+    "path": "",
+    "title": "A shared board · Pinwall",
+    "description": "Someone shared a Pinwall board with you. It opens in your browser and syncs live, peer to peer and end-to-end encrypted. No sign-up."
+  }
+}
