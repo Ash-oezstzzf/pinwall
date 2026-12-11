@@ -7,10 +7,11 @@ import { ProfileDialog } from './shared/profile-dialog';
 import { PinLogo } from './shared/pin-logo';
 import { Tour } from './shared/tour';
 import { TourService } from './shared/tour.service';
+import { UpdateNotice } from './shared/update-notice';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, PinLogo, Tour],
+  imports: [RouterOutlet, RouterLink, PinLogo, Tour, UpdateNotice],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main">Skip to content</a>
@@ -59,6 +60,7 @@ import { TourService } from './shared/tour.service';
     </header>
     <router-outlet />
     <app-tour />
+    <app-update-notice />
     <footer class="foot mono">
       <span>Boards live in your browser and travel peer to peer, end-to-end encrypted.</span>
       <a href="https://github.com/Ash-oezstzzf/pinwall" rel="noopener noreferrer" target="_blank"
