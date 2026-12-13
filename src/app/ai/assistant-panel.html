@@ -83,8 +83,13 @@
                     aria-label="Loading the in-browser model"
                   ></progress>
                   <p class="muted">
-                    Loading the model: {{ (load.progress * 100).toFixed(0) }}%. The first time it
-                    downloads; after that it starts from the browser's cache.
+                    @if (load.phase === 'download') {
+                      Downloading the model: {{ (load.progress * 100).toFixed(0) }}%. This happens
+                      once; the browser keeps it for next time.
+                    } @else {
+                      Starting the model on your graphics card:
+                      {{ (load.progress * 100).toFixed(0) }}%.
+                    }
                   </p>
                 </div>
               } @else {

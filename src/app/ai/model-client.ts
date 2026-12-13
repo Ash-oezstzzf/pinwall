@@ -25,6 +25,11 @@ export interface ChatResult {
 export interface ModelClient {
   readonly label: string;
   chat(request: ChatRequest): Promise<ChatResult>;
+  /**
+   * One-time set-up before the first call, such as downloading a model. It runs before a call's
+   * time limit starts, so a slow first download is not mistaken for a stuck model.
+   */
+  prepare?(signal?: AbortSignal): Promise<void>;
 }
 
 export interface OllamaConfig {

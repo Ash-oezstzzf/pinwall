@@ -35,6 +35,14 @@ export class Runner {
   ) {}
 
   async structured<T>(request: StructuredRequest<T>): Promise<T> {
+    if (this.client.prepare) {
+      try {
+        await this.client.prepare(request.signal);
+      } catch (err) {
+        if ((err as Error).name === 'AbortError') throw err;
+        throw new AiError((err as Error).message);
+      }
+    }
     const messages = [...request.messages];
     let lastError = '';
     for (let attempt = 1; attempt <= 2; attempt++) {

@@ -126,7 +126,7 @@ test('switches between the demo and a local model in settings', async ({ page })
 const FAKE_WEBLLM = `
 export async function CreateWebWorkerMLCEngine(worker, modelId, options) {
   window.__webllmModel = modelId;
-  options.initProgressCallback({ progress: 0.42, text: 'Fetching weights' });
+  options.initProgressCallback({ progress: 0.42, text: 'Fetching param cache[12/30]' });
   await new Promise((r) => setTimeout(r, 1500));
   options.initProgressCallback({ progress: 1, text: 'Ready' });
   return {
@@ -174,7 +174,7 @@ test('runs an open-source model in the browser, with download progress', async (
   await expect(
     page.getByRole('progressbar', { name: 'Loading the in-browser model' }),
   ).toBeVisible();
-  await expect(page.getByText('Loading the model: 42%')).toBeVisible();
+  await expect(page.getByText('Downloading the model: 42%')).toBeVisible();
   await expect(page.getByText('A good sprint: the sign-up flow shipped early')).toBeVisible();
   expect(await page.evaluate(() => (window as any).__webllmModel)).toBe('Qwen3-1.7B-q4f16_1-MLC');
   const request = await page.evaluate(() => (window as any).__webllmRequests[0]);

@@ -6,6 +6,7 @@ import {
   resetBrowserEngine,
 } from './browser-client';
 import { ModelError } from './model-client';
+import { AiError, Runner } from './runner';
 import { Schema } from './schema';
 
 const schema: Schema = {
@@ -60,8 +61,12 @@ describe('BrowserModelClient', () => {
   it('loads the model once, shows progress, and reuses it', async () => {
     const { engine } = fakeEngine();
     const load = vi.fn(async (_id: string, progress: (p: number, t: string) => void) => {
-      progress(0.5, 'Fetching weights');
-      expect(browserModelStatus()).toMatchObject({ state: 'loading', progress: 0.5 });
+      progress(0.5, 'Fetching param cache[3/30]');
+      expect(browserModelStatus()).toMatchObject({
+        state: 'loading',
+        phase: 'download',
+        progress: 0.5,
+      });
       return engine;
     });
     const a = new BrowserModelClient('Qwen3-1.7B-q4f16_1-MLC', load);
@@ -117,5 +122,50 @@ describe('BrowserModelClient', () => {
     controller.abort();
     await expect(pending).rejects.toBeDefined();
     expect(engine.interruptGenerate).toHaveBeenCalled();
+  });
+
+  it('loads the model before the time limit of a call starts', async () => {
+    vi.useFakeTimers();
+    try {
+      const { engine } = fakeEngine();
+      // A download that takes 10 minutes, far past the 3-minute limit of one call.
+      const load = () => new Promise<ChatEngine>((r) => setTimeout(() => r(engine), 600_000));
+      const runner = new Runner(new BrowserModelClient('Qwen3-1.7B-q4f16_1-MLC', load));
+      const answer = runner.structured<{ route: string }>({
+        purpose: 'route',
+        schema,
+        messages: [{ role: 'user', content: 'group' }],
+      });
+      await vi.advanceTimersByTimeAsync(600_000);
+      await expect(answer).resolves.toEqual({ route: 'group' });
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('reports a model that cannot start as an assistant error', async () => {
+    const runner = new Runner(
+      new BrowserModelClient('Qwen3-1.7B-q4f16_1-MLC', async () => {
+        throw new Error('out of memory');
+      }),
+    );
+    const answer = runner.structured({ purpose: 'route', schema, messages: [] });
+    await expect(answer).rejects.toBeInstanceOf(AiError);
+    await expect(answer).rejects.toThrow(/out of memory/);
+  });
+
+  it('restarts the model after the graphics card drops it', async () => {
+    const { engine, create } = fakeEngine();
+    create.mockRejectedValueOnce(
+      new Error(
+        "Failed to execute 'mapAsync' on 'GPUBuffer': A valid external Instance reference no longer exists.",
+      ),
+    );
+    const load = vi.fn(async () => engine);
+    const client = new BrowserModelClient('Qwen3-1.7B-q4f16_1-MLC', load);
+    const ask = () => client.chat({ purpose: 'x', messages: [{ role: 'user', content: 'hi' }] });
+    await expect(ask()).rejects.toThrow(/graphics card stopped the model/);
+    await expect(ask()).resolves.toMatchObject({ content: '{"route":"group"}' });
+    expect(load).toHaveBeenCalledTimes(2);
   });
 });

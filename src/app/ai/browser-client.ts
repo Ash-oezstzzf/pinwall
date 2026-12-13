@@ -18,13 +18,25 @@ export interface ChatEngine {
 
 export interface LoadStatus {
   state: 'idle' | 'loading' | 'ready' | 'error';
-  /** 0 to 1 while loading. */
+  /** Downloading the weights (first use only), or putting them on the graphics card. */
+  phase: 'download' | 'start';
+  /** 0 to 1 within the phase. */
   progress: number;
   text: string;
 }
 
+/** WebLLM reports "Fetching param cache[…]" while downloading, then "Loading model from cache[…]". */
+export function phaseOf(text: string): LoadStatus['phase'] {
+  return /fetch/i.test(text) ? 'download' : 'start';
+}
+
 /** Download and start-up progress of the in-browser model, for the assistant panel. */
-export const browserModelStatus = signal<LoadStatus>({ state: 'idle', progress: 0, text: '' });
+export const browserModelStatus = signal<LoadStatus>({
+  state: 'idle',
+  phase: 'start',
+  progress: 0,
+  text: '',
+});
 
 export type EngineLoader = (
   modelId: string,
@@ -68,6 +80,24 @@ export class BrowserModelClient implements ModelClient {
     this.label = `${browserModel(modelId).name} in your browser`;
   }
 
+  /** Downloads and starts the model if needed. Stopping only stops waiting: the load carries on. */
+  async prepare(signal?: AbortSignal): Promise<void> {
+    signal?.throwIfAborted();
+    const engine = this.engine();
+    if (!signal) {
+      await engine;
+      return;
+    }
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = () => reject(signal.reason);
+      signal.addEventListener('abort', onAbort, { once: true });
+      engine.then(
+        () => (signal.removeEventListener('abort', onAbort), resolve()),
+        (err: unknown) => (signal.removeEventListener('abort', onAbort), reject(err)),
+      );
+    });
+  }
+
   async chat(request: ChatRequest): Promise<ChatResult> {
     const engine = await this.engine();
     const onAbort = () => engine.interruptGenerate();
@@ -102,7 +132,17 @@ export class BrowserModelClient implements ModelClient {
     } catch (err) {
       if (request.signal?.aborted) throw request.signal.reason ?? err;
       if (err instanceof ModelError) throw err;
-      throw new ModelError(`The in-browser model failed: ${(err as Error).message ?? err}`);
+      const message = (err as Error)?.message ?? String(err);
+      if (isGpuLost(message)) {
+        // The engine is dead; the next request starts it again (from the browser's cache).
+        if (current?.modelId === this.modelId) current = null;
+        browserModelStatus.set({ state: 'idle', phase: 'start', progress: 0, text: '' });
+        throw new ModelError(
+          'The graphics card stopped the model (Windows resets it when one step runs too long, ' +
+            'common on built-in graphics). Try again; a smaller model in the settings helps.',
+        );
+      }
+      throw new ModelError(`The in-browser model failed: ${message}`);
     } finally {
       request.signal?.removeEventListener('abort', onAbort);
     }
@@ -110,18 +150,18 @@ export class BrowserModelClient implements ModelClient {
 
   private engine(): Promise<ChatEngine> {
     if (current?.modelId === this.modelId) return current.engine;
-    browserModelStatus.set({ state: 'loading', progress: 0, text: 'Starting…' });
+    browserModelStatus.set({ state: 'loading', phase: 'start', progress: 0, text: 'Starting…' });
     const engine = this.load(this.modelId, (progress, text) =>
-      browserModelStatus.set({ state: 'loading', progress, text }),
+      browserModelStatus.set({ state: 'loading', phase: phaseOf(text), progress, text }),
     ).then(
       (ready) => {
-        browserModelStatus.set({ state: 'ready', progress: 1, text: 'Ready' });
+        browserModelStatus.set({ state: 'ready', phase: 'start', progress: 1, text: 'Ready' });
         return ready;
       },
       (err: unknown) => {
         current = null;
         const message = (err as Error)?.message ?? String(err);
-        browserModelStatus.set({ state: 'error', progress: 0, text: message });
+        browserModelStatus.set({ state: 'error', phase: 'start', progress: 0, text: message });
         throw new ModelError(`Could not start the in-browser model: ${message}`);
       },
     );
@@ -144,8 +184,15 @@ function withJsonInstruction(request: ChatRequest): ChatRequest['messages'] {
     : [{ role: 'system', content: rule }, ...request.messages];
 }
 
+/** WebGPU's ways of saying the device is gone. */
+export function isGpuLost(message: string): boolean {
+  return /device (was )?lost|instance reference no longer exists|GPUDevice.*destroyed|DXGI_ERROR/i.test(
+    message,
+  );
+}
+
 /** For tests: forget the loaded engine. */
 export function resetBrowserEngine(): void {
   current = null;
-  browserModelStatus.set({ state: 'idle', progress: 0, text: '' });
+  browserModelStatus.set({ state: 'idle', phase: 'start', progress: 0, text: '' });
 }

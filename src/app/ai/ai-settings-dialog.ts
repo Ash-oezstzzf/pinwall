@@ -2,7 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AiSettings, AiSettingsService } from './ai-settings.service';
-import { BROWSER_MODELS, hasWebGpu } from './browser-models';
+import { BROWSER_MODELS, browserModel, hasWebGpu } from './browser-models';
 import { OllamaClient } from './model-client';
 
 @Component({
@@ -60,12 +60,14 @@ import { OllamaClient } from './model-client';
             [(ngModel)]="draft.browserModel"
           >
             @for (m of browserModels; track m.id) {
-              <option [value]="m.id">
-                {{ m.name }}: {{ m.download }} download, needs {{ m.memory }} of graphics memory
-              </option>
+              <option [value]="m.id">{{ m.name }} ({{ m.download }})</option>
             }
           </select>
         </div>
+        <p class="hint">
+          Needs {{ selectedModel().memory }} of graphics memory. Smaller models are faster but less
+          accurate.
+        </p>
         <p class="status" role="status">
           @switch (gpu()) {
             @case ('checking') {
@@ -219,6 +221,7 @@ export class AiSettingsDialog {
   protected readonly origin = location.origin;
   protected readonly browserModels = BROWSER_MODELS;
   protected readonly gpu = signal<'checking' | 'yes' | 'no'>('checking');
+  protected readonly selectedModel = () => browserModel(this.draft.browserModel);
 
   constructor() {
     void hasWebGpu().then((ok) => this.gpu.set(ok ? 'yes' : 'no'));
