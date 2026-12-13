@@ -253,3 +253,34 @@
     width: 100%;
   }
 }
+
+/* Retro reveal mode. */
+.reveal-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  max-width: 60rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 2.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--line);
+}
+.reveal-bar > span:not(.pin) {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.reveal-bar .pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% 0;
+  border: 2.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--accent);
+}

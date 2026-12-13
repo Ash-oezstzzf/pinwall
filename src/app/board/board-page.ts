@@ -160,6 +160,17 @@ export class BoardPage {
     );
   }
 
+  /** How many notes the reveal would show: everyone else's, while the board is hidden. */
+  protected hiddenCount(): number {
+    const view = this.view();
+    if (!view?.hidden) return 0;
+    return view.columns.reduce((n, c) => n + c.cards.filter((card) => card.concealed).length, 0);
+  }
+
+  protected toggleHidden(): void {
+    this.ctx.setHidden(!this.view()?.hidden);
+  }
+
   protected addColumn(): void {
     let id: string | null = null;
     this.session()?.step((m) => (id = m.addColumn('New column')));
@@ -196,7 +207,10 @@ export class BoardPage {
     const session = this.session();
     const view = this.view();
     if (!session || !view) return;
-    const blob = new Blob([session.model.toMarkdown(session.sort())], { type: 'text/markdown' });
+    const blob = new Blob(
+      [session.model.toMarkdown(this.ctx.profile.profile().id, session.sort())],
+      { type: 'text/markdown' },
+    );
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;

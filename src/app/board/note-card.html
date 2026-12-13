@@ -3,6 +3,7 @@
   class="note note-{{ c.color }}"
   data-tour="note"
   [class.editing]="editors().length > 0"
+  [class.concealed]="c.concealed"
   [style.--ring]="editors()[0]?.color"
   [attr.aria-label]="label()"
 >
@@ -26,20 +27,34 @@
     >
       <span aria-hidden="true" class="grip-dots"></span>
     </button>
-    <span class="author mono" title="Added by {{ c.author }}">{{ c.author }}</span>
+    @if (c.concealed) {
+      <span class="author mono">Hidden</span>
+    } @else {
+      <span class="author mono" title="Added by {{ c.author }}">{{ c.author }}</span>
+    }
     <button
       type="button"
       class="more"
       [cdkMenuTriggerFor]="menu"
-      [attr.aria-label]="'Options for note by ' + (c.author || 'someone')"
+      [attr.aria-label]="
+        c.concealed ? 'Options for hidden note' : 'Options for note by ' + (c.author || 'someone')
+      "
     >
       <span aria-hidden="true">⋯</span>
     </button>
   </div>
 
+  @if (c.concealed) {
+    <p class="concealed-text">
+      <span class="scribble" aria-hidden="true"><i></i><i></i><i></i></span>
+      <span class="concealed-hint mono">Hidden until the notes are revealed</span>
+    </p>
+  }
   <textarea
     #text
     class="text"
+    [hidden]="c.concealed"
+    [readOnly]="c.concealed"
     rows="2"
     [maxLength]="maxText"
     aria-label="Note text"
@@ -55,6 +70,7 @@
       type="button"
       class="vote"
       [class.voted]="c.votedByMe"
+      [disabled]="c.concealed"
       [attr.aria-pressed]="c.votedByMe"
       (click)="ctx.vote(c.id)"
       [attr.aria-label]="

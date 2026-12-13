@@ -168,6 +168,50 @@ test('explains a link without its key, and unknown pages', async ({ page }) => {
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page fell off the wall.');
 });
 
+test("reveal mode hides other people's notes until someone reveals them", async ({ page }) => {
+  await createBoard(page, 'Blind retro');
+  await addNote(page, 'Went well', 'Ana: the release went smoothly');
+
+  // Become a different person in this browser: a new profile id, as on someone else's laptop.
+  await page.evaluate(() => {
+    const profile = JSON.parse(localStorage.getItem('pinwall:profile')!);
+    localStorage.setItem(
+      'pinwall:profile',
+      JSON.stringify({ ...profile, id: 'someone-else-0001', name: 'Ben' }),
+    );
+  });
+  await page.reload();
+  await expect(column(page, 'Went well').locator('textarea.text')).toHaveValue(
+    'Ana: the release went smoothly',
+  );
+
+  await page.getByRole('button', { name: 'Hide notes' }).click();
+  await expect(page.getByText('Notes are hidden.', { exact: true })).toBeVisible();
+  await expect(page.getByText('1 note from others is waiting.')).toBeVisible();
+  const hidden = column(page, 'Went well').locator('app-note-card').first();
+  await expect(hidden.getByRole('article', { name: /^Hidden note 1 in Went well/ })).toBeVisible();
+  await expect(hidden.getByText('Hidden until the notes are revealed')).toBeVisible();
+  // The text is not in the page at all, not just blurred.
+  await expect(page.locator('body')).not.toContainText('release went smoothly');
+  await expect(hidden.locator('textarea.text')).toHaveValue('');
+  await expect(hidden.getByRole('button', { name: /Vote for this note/ })).toBeDisabled();
+
+  // Your own new notes stay readable to you.
+  await addNote(page, 'To improve', 'Ben: too many meetings');
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+
+  await page.getByRole('button', { name: 'Reveal now' }).click();
+  await expect(page.getByText('Notes are hidden.', { exact: true })).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Hide notes' })).toBeVisible();
+  await expect(column(page, 'Went well').locator('textarea.text')).toHaveValue(
+    'Ana: the release went smoothly',
+  );
+  await expect(
+    column(page, 'Went well').getByRole('button', { name: /Vote for this note/ }),
+  ).toBeEnabled();
+});
+
 test('a board this browser has never seen waits for someone who has it', async ({ page }) => {
   await page.goto('./b/abcdefghijkm#abcdefghijkmnopqrstuvw');
   await expect(

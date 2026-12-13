@@ -40,9 +40,10 @@ export class BoardContext {
 
   addCard(columnId: string, text: string, color: NoteColor): boolean {
     let id: string | null = null;
-    this.session()?.step(
-      (m) => (id = m.addCard(columnId, text, color, this.profile.profile().name)),
-    );
+    this.session()?.step((m) => {
+      const { name, id: authorId } = this.profile.profile();
+      id = m.addCard(columnId, text, color, name, authorId);
+    });
     if (!id) return false;
     this.announce(`Note added to ${this.columnTitle(columnId)}.`);
     return true;
@@ -84,6 +85,16 @@ export class BoardContext {
 
   vote(cardId: string): void {
     this.session()?.step((m) => m.toggleVote(cardId, this.profile.profile().id));
+  }
+
+  /** Retro reveal mode: hide everyone else's notes, or reveal them all. */
+  setHidden(hidden: boolean): void {
+    this.session()?.step((m) => m.setHidden(hidden));
+    this.announce(
+      hidden
+        ? 'Notes are hidden. Everyone sees only their own until someone reveals them.'
+        : 'All notes revealed.',
+    );
   }
 
   setColor(cardId: string, color: NoteColor): void {

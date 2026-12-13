@@ -63,8 +63,12 @@ export class NoteCard implements AfterViewInit, OnDestroy {
   protected readonly label = computed(() => {
     const card = this.card();
     const votes = card.votes === 1 ? '1 vote' : `${card.votes} votes`;
+    if (card.concealed) return `Hidden note ${this.position()} in ${this.columnTitle()}, ${votes}`;
     return `Note ${this.position()} in ${this.columnTitle()}, by ${card.author || 'someone'}, ${votes}`;
   });
+
+  /** Only the flag: the textarea is filled or emptied when the note is hidden or revealed. */
+  private readonly concealed = computed(() => this.card().concealed);
 
   /** Only the id: re-binding on every edit would reset the caret. */
   protected readonly tilt = computed(() => tiltOf(this.cardId()));
@@ -79,6 +83,13 @@ export class NoteCard implements AfterViewInit, OnDestroy {
         queueMicrotask(() => this.handle().nativeElement.focus());
       }
     });
+    // Hidden notes keep their text out of the page; revealing fills it in.
+    effect(() => {
+      const concealed = this.concealed();
+      const el = this.textarea().nativeElement;
+      if (!this.ytext) return;
+      el.value = concealed ? '' : this.ytext.toString();
+    });
   }
 
   /** Notes are tracked by id, so one instance always shows the same note: bind its text once. */
@@ -86,7 +97,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
     const ytext = this.ctx.session()?.model.textOf(this.card().id) ?? null;
     if (!ytext) return;
     this.ytext = ytext;
-    this.textarea().nativeElement.value = ytext.toString();
+    this.textarea().nativeElement.value = this.card().concealed ? '' : ytext.toString();
     ytext.observe(this.observer);
   }
 
@@ -99,7 +110,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
 
   protected onInput(): void {
     const ytext = this.ytext;
-    if (!ytext?.doc) return;
+    if (!ytext?.doc || this.card().concealed) return;
     const el = this.textarea().nativeElement;
     const change = diffText(ytext.toString(), el.value.slice(0, LIMITS.text));
     if (!change) return;
@@ -137,6 +148,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
       this.ctx.moveBy(this.card().id, ...move);
     } else if (event.key === 'Enter') {
       event.preventDefault();
+      if (this.card().concealed) return;
       this.textarea().nativeElement.focus();
     } else if (event.key === 'Delete') {
       event.preventDefault();
@@ -146,7 +158,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
 
   /** Another person (or undo) changed the text: update the textarea and keep the caret in place. */
   private applyRemote(event: Y.YTextEvent): void {
-    if (event.transaction.origin === LOCAL) return;
+    if (event.transaction.origin === LOCAL || this.card().concealed) return;
     const el = this.textarea().nativeElement;
     const next = event.target.toString();
     if (el.value === next) return;

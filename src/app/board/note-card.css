@@ -183,6 +183,48 @@
   background: var(--note-line);
 }
 
+/* Retro reveal mode: someone else's note before the reveal. Its text is not in the page at all;
+   the blurred lines only show that a note is there. */
+.text[hidden] {
+  display: none;
+}
+.concealed-text {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.3rem 0.25rem 0.2rem;
+}
+.scribble {
+  display: grid;
+  gap: 0.4rem;
+  filter: blur(2.5px);
+}
+.scribble i {
+  display: block;
+  height: 0.55rem;
+  border-radius: 99px;
+  background: var(--note-line);
+  opacity: 0.45;
+}
+.scribble i:nth-child(2) {
+  width: 82%;
+}
+.scribble i:nth-child(3) {
+  width: 55%;
+}
+.concealed-hint {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+.vote:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.vote:disabled:hover {
+  border-color: var(--note-line);
+  background: transparent;
+}
+
 /* Colour choices in the note menu. */
 .swatch-row {
   display: flex;

@@ -6,9 +6,9 @@ import { byPosition, positionAt } from './order';
  * The board lives in one Y.Doc, a CRDT: every peer applies edits in any order and still ends up
  * with the same board, without a server deciding who wins.
  *
- *   meta     Y.Map   title, template, version
+ *   meta     Y.Map   title, template, version, hidden
  *   columns  Y.Map   id -> Y.Map { title, pos }
- *   cards    Y.Map   id -> Y.Map { column, pos, color, text: Y.Text, author, createdAt, votes: Y.Map }
+ *   cards    Y.Map   id -> Y.Map { column, pos, color, text: Y.Text, author, authorId, createdAt, votes: Y.Map }
  *
  * Fields are last-writer-wins except card text, which merges character by character.
  * Everything read from the doc is checked, because it may come from another peer.
@@ -46,6 +46,14 @@ export interface CardView {
   createdAt: number;
   votes: number;
   votedByMe: boolean;
+  /** Written by the person looking at the board. */
+  mine: boolean;
+  /**
+   * Someone else's note while the board's notes are hidden: text and author are left out of the
+   * view until someone reveals them, so nobody anchors on what others wrote. This is a facilitation
+   * aid, not secrecy: every peer still holds the full board.
+   */
+  concealed: boolean;
 }
 
 export interface ColumnView {
@@ -60,6 +68,8 @@ export interface BoardView {
   template: TemplateId | null;
   columns: ColumnView[];
   cardCount: number;
+  /** Retro "reveal" mode: everyone sees only their own notes until someone reveals the rest. */
+  hidden: boolean;
 }
 
 export type SortMode = 'manual' | 'votes';
@@ -98,6 +108,15 @@ export class BoardModel {
   setTitle(title: string): void {
     const value = clean(title, LIMITS.title);
     if (value) this.doc.transact(() => this.meta.set('title', value), LOCAL);
+  }
+
+  /** Hides everyone else's notes from each person, or reveals them all. Anyone on the board can switch. */
+  setHidden(hidden: boolean): void {
+    if (this.isHidden() !== hidden) this.doc.transact(() => this.meta.set('hidden', hidden), LOCAL);
+  }
+
+  isHidden(): boolean {
+    return this.meta.get('hidden') === true;
   }
 
   addColumn(title: string): string | null {
@@ -147,7 +166,13 @@ export class BoardModel {
     );
   }
 
-  addCard(columnId: string, text: string, color: NoteColor, author: string): string | null {
+  addCard(
+    columnId: string,
+    text: string,
+    color: NoteColor,
+    author: string,
+    authorId = '',
+  ): string | null {
     if (!this.columns.has(columnId) || this.cards.size >= LIMITS.cards) return null;
     const body = text.trim().slice(0, LIMITS.text);
     if (!body) return null;
@@ -161,6 +186,7 @@ export class BoardModel {
       card.set('color', color);
       card.set('text', new Y.Text(body));
       card.set('author', clean(author, 40));
+      if (authorId) card.set('authorId', authorId.slice(0, 64));
       card.set('createdAt', Date.now());
       card.set('votes', new Y.Map<boolean>());
       this.cards.set(id, card);
@@ -214,8 +240,9 @@ export class BoardModel {
     const columns = this.sortedColumns();
     const byColumn = new Map<string, CardView[]>(columns.map((c) => [c.id, []]));
     let cardCount = 0;
+    const hidden = this.isHidden();
     for (const [id, card] of this.cards) {
-      const view = this.cardView(id, card, voterId);
+      const view = this.cardView(id, card, voterId, hidden);
       const list = view && byColumn.get(view.columnId);
       if (view && list) {
         list.push(view);
@@ -231,18 +258,23 @@ export class BoardModel {
       template: templateOf(this.meta.get('template')),
       columns: columns.map((c) => ({ ...c, cards: (byColumn.get(c.id) ?? []).sort(order) })),
       cardCount,
+      hidden,
     };
   }
 
-  /** The board as Markdown, for export. */
-  toMarkdown(sort: SortMode = 'manual'): string {
-    const board = this.view('', sort);
+  /** The board as Markdown, for export, as `viewerId` sees it (hidden notes stay hidden). */
+  toMarkdown(viewerId: string, sort: SortMode = 'manual'): string {
+    const board = this.view(viewerId, sort);
     const lines = [`# ${board.title}`, ''];
     for (const column of board.columns) {
       lines.push(`## ${column.title}`, '');
       if (!column.cards.length) lines.push('_No notes_');
       for (const card of column.cards) {
         const votes = card.votes ? ` (${card.votes} ${card.votes === 1 ? 'vote' : 'votes'})` : '';
+        if (card.concealed) {
+          lines.push('- _Hidden until the notes are revealed_');
+          continue;
+        }
         const [first, ...rest] = card.text.split('\n');
         lines.push(`- ${first}${votes}`, ...rest.map((line) => `  ${line}`));
       }
@@ -282,23 +314,27 @@ export class BoardModel {
     return list.sort(byPosition);
   }
 
-  private cardView(id: string, card: unknown, voterId: string): CardView | null {
+  private cardView(id: string, card: unknown, voterId: string, hidden = false): CardView | null {
     if (!isMap(card)) return null;
     const columnId = card.get('column');
     const text = card.get('text');
     if (typeof columnId !== 'string' || !(text instanceof Y.Text)) return null;
     const votes = card.get('votes');
     const color = card.get('color');
+    const mine = !!voterId && card.get('authorId') === voterId;
+    const concealed = hidden && !mine;
     return {
       id,
       columnId,
       pos: num(card.get('pos')),
       color: NOTE_COLORS.includes(color as NoteColor) ? (color as NoteColor) : 'sun',
-      text: text.toString().slice(0, LIMITS.text * 2),
-      author: str(card.get('author'), 40),
+      text: concealed ? '' : text.toString().slice(0, LIMITS.text * 2),
+      author: concealed ? '' : str(card.get('author'), 40),
       createdAt: num(card.get('createdAt')),
       votes: votes instanceof Y.Map ? votes.size : 0,
       votedByMe: votes instanceof Y.Map && !!voterId && votes.get(voterId) === true,
+      mine,
+      concealed,
     };
   }
 }

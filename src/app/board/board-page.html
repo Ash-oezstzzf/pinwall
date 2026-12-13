@@ -105,6 +105,19 @@
         <button
           type="button"
           class="btn small"
+          data-tour="reveal"
+          (click)="toggleHidden()"
+          [disabled]="!v || session()?.empty()"
+        >
+          @if (v?.hidden) {
+            <span aria-hidden="true">◉</span> Reveal notes
+          } @else {
+            <span aria-hidden="true">◌</span> Hide notes
+          }
+        </button>
+        <button
+          type="button"
+          class="btn small"
           data-tour="export"
           (click)="exportMarkdown()"
           [disabled]="!v || session()?.empty()"
@@ -156,6 +169,20 @@
       </section>
     } @else if (v) {
       <h1 class="visually-hidden">{{ v.title }}</h1>
+      @if (v.hidden) {
+        <p class="reveal-bar">
+          <span class="pin" aria-hidden="true"></span>
+          <span>
+            <strong>Notes are hidden.</strong> Everyone sees only their own notes, so nobody is
+            swayed by what others wrote.
+            @let n = hiddenCount();
+            {{ n === 1 ? '1 note from others is' : n + ' notes from others are' }} waiting.
+          </span>
+          <button type="button" class="btn small primary" (click)="toggleHidden()">
+            Reveal now
+          </button>
+        </p>
+      }
       <div class="wall" cdkDropListGroup>
         @for (col of v.columns; track col.id; let i = $index) {
           <app-board-column [column]="col" [index]="i" />

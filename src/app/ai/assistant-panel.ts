@@ -125,7 +125,7 @@ export class AssistantPanel {
     session.step((model) => {
       // New notes go on top, so add in reverse to keep the suggested order.
       for (const action of [...chosen].reverse())
-        model.addCard(result.column!, action.text, 'mint', author);
+        model.addCard(result.column!, action.text, 'mint', author, this.ctx.profile.profile().id);
     });
     this.state.set({ status: 'idle' });
     this.ctx.showToast(

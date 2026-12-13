@@ -108,8 +108,8 @@ describe('BoardModel', () => {
     const col = model.view('me').columns[0].id;
     const id = model.addCard(col, 'Write docs\nwith examples', 'sun', 'x')!;
     model.toggleVote(id, 'a');
-    expect(model.toMarkdown()).toContain('## To do\n\n- Write docs (1 vote)\n  with examples');
-    expect(model.toMarkdown()).toContain('## Done\n\n_No notes_');
+    expect(model.toMarkdown('')).toContain('## To do\n\n- Write docs (1 vote)\n  with examples');
+    expect(model.toMarkdown('')).toContain('## Done\n\n_No notes_');
   });
 
   it('ignores malformed data from a peer instead of failing', () => {
@@ -179,5 +179,60 @@ describe('concurrent edits (CRDT merge)', () => {
     b.toggleVote(id, 'ben');
     merge(a, b);
     expect(a.view('ana').columns[0].cards[0]).toMatchObject({ votes: 2, votedByMe: true });
+  });
+
+  describe('reveal mode', () => {
+    it("hides other people's notes, text and author, until someone reveals them", () => {
+      const { a, b } = forked();
+      const col = a.view('ana').columns[0].id;
+      a.setHidden(true);
+      a.addCard(col, 'Ana wrote this', 'sun', 'Ana', 'ana');
+      b.addCard(col, 'Ben wrote this', 'rose', 'Ben', 'ben');
+      merge(a, b);
+
+      const seenByAna = a.view('ana');
+      expect(seenByAna.hidden).toBe(true);
+      const cards = seenByAna.columns[0].cards;
+      expect(cards.find((c) => c.mine)).toMatchObject({
+        text: 'Ana wrote this',
+        author: 'Ana',
+        concealed: false,
+      });
+      expect(cards.find((c) => !c.mine)).toMatchObject({ text: '', author: '', concealed: true });
+      expect(b.view('ben').columns[0].cards.find((c) => c.concealed)?.id).toBe(
+        cards.find((c) => c.mine)?.id,
+      );
+
+      b.setHidden(false);
+      merge(a, b);
+      const revealed = a.view('ana');
+      expect(revealed.hidden).toBe(false);
+      expect(revealed.columns[0].cards.map((c) => c.text).sort()).toEqual([
+        'Ana wrote this',
+        'Ben wrote this',
+      ]);
+      expect(revealed.columns[0].cards.every((c) => !c.concealed)).toBe(true);
+    });
+
+    it('keeps hidden notes out of the Markdown export', () => {
+      const { model } = board();
+      const col = model.view('ana').columns[0].id;
+      model.addCard(col, 'Mine', 'sun', 'Ana', 'ana');
+      model.addCard(col, 'Secret plan', 'sun', 'Ben', 'ben');
+      model.setHidden(true);
+      const markdown = model.toMarkdown('ana');
+      expect(markdown).toContain('- Mine');
+      expect(markdown).not.toContain('Secret plan');
+      expect(markdown).toContain('_Hidden until the notes are revealed_');
+    });
+
+    it("treats a viewer with no id and notes with no author id as someone else's", () => {
+      const { model } = board();
+      const col = model.view('').columns[0].id;
+      model.addCard(col, 'Old note', 'sun', 'Ana');
+      model.setHidden(true);
+      expect(model.view('').columns[0].cards[0]).toMatchObject({ mine: false, concealed: true });
+      expect(model.view('ana').columns[0].cards[0]).toMatchObject({ mine: false, concealed: true });
+    });
   });
 });
