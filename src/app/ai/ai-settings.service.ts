@@ -1,12 +1,16 @@
 import { Injectable, computed, signal } from '@angular/core';
+import { BrowserModelClient } from './browser-client';
+import { BROWSER_MODELS, DEFAULT_BROWSER_MODEL } from './browser-models';
 import { DemoClient } from './demo-client';
 import { ModelClient, OllamaClient, OllamaConfig } from './model-client';
 import { CallLogEntry, Runner } from './runner';
 
-export type AiMode = 'demo' | 'ollama';
+export type AiMode = 'demo' | 'browser' | 'ollama';
 
 export interface AiSettings extends OllamaConfig {
   mode: AiMode;
+  /** WebLLM model id for the in-browser mode. */
+  browserModel: string;
 }
 
 const KEY = 'pinwall:ai';
@@ -15,11 +19,17 @@ export const DEFAULT_AI_SETTINGS: AiSettings = {
   mode: 'demo',
   url: 'http://localhost:11434',
   chatModel: 'qwen3:4b',
+  browserModel: DEFAULT_BROWSER_MODEL,
 };
+
+const modeOf = (v: unknown): AiMode => (v === 'ollama' || v === 'browser' ? v : 'demo');
+const browserModelOf = (v: unknown): string =>
+  BROWSER_MODELS.some((m) => m.id === v) ? (v as string) : DEFAULT_BROWSER_MODEL;
 
 /**
  * Which model the assistant uses, kept on this device only. The default is the demo model, so the
- * public site works with nothing installed; "bring your own model" points it at Ollama.
+ * public site works with nothing installed and downloads nothing. "In your browser" runs an
+ * open-source model on this device's graphics card; "bring your own model" points it at Ollama.
  */
 @Injectable({ providedIn: 'root' })
 export class AiSettingsService {
@@ -29,7 +39,9 @@ export class AiSettingsService {
 
   readonly client = computed<ModelClient>(() => {
     const s = this.settings();
-    return s.mode === 'ollama' ? new OllamaClient(s) : new DemoClient();
+    if (s.mode === 'ollama') return new OllamaClient(s);
+    if (s.mode === 'browser') return new BrowserModelClient(s.browserModel);
+    return new DemoClient();
   });
 
   readonly runner = computed(
@@ -38,7 +50,8 @@ export class AiSettingsService {
 
   save(settings: AiSettings): void {
     const clean: AiSettings = {
-      mode: settings.mode === 'ollama' ? 'ollama' : 'demo',
+      mode: modeOf(settings.mode),
+      browserModel: browserModelOf(settings.browserModel),
       url: settings.url.trim() || DEFAULT_AI_SETTINGS.url,
       chatModel: settings.chatModel.trim() || DEFAULT_AI_SETTINGS.chatModel,
     };
@@ -58,7 +71,8 @@ function load(): AiSettings {
     const str = (v: unknown, d: string) =>
       typeof v === 'string' && v.trim() ? v.trim().slice(0, 200) : d;
     return {
-      mode: raw.mode === 'ollama' ? 'ollama' : 'demo',
+      mode: modeOf(raw.mode),
+      browserModel: browserModelOf(raw.browserModel),
       url: str(raw.url, DEFAULT_AI_SETTINGS.url),
       chatModel: str(raw.chatModel, DEFAULT_AI_SETTINGS.chatModel),
     };

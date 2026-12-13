@@ -6,7 +6,14 @@
       "name": "app",
       "installMode": "prefetch",
       "resources": {
-        "files": ["/favicon.svg", "/index.html", "/manifest.webmanifest", "/theme-init.js", "/*.css", "/*.js"]
+        "files": [
+          "/favicon.svg",
+          "/index.html",
+          "/manifest.webmanifest",
+          "/theme-init.js",
+          "/*.css",
+          "/*.js"
+        ]
       }
     },
     {
@@ -14,7 +21,21 @@
       "installMode": "lazy",
       "updateMode": "prefetch",
       "resources": {
-        "files": ["/*.svg", "/media/**", "/font-licenses/**"]
+        "files": [
+          "/*.svg",
+          "/media/**",
+          "/font-licenses/**"
+        ]
+      }
+    },
+    {
+      "name": "in-browser-model",
+      "installMode": "lazy",
+      "updateMode": "lazy",
+      "resources": {
+        "files": [
+          "/vendor/**"
+        ]
       }
     }
   ]

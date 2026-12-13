@@ -24,7 +24,7 @@ No accounts, no backend holding your notes, and it keeps working offline.
   export for the meeting notes.
 - **An AI assistant that only suggests.** Three agents group similar notes, summarise the board and
   suggest action items, behind a router that refuses anything else. They run on an open-source model
-  on your own computer (Ollama), or a no-AI demo model on the public site. Nothing changes until you
+  inside your browser (WebGPU), on your own computer (Ollama), or a no-AI demo model, the default. Nothing changes until you
   apply it. [More below](#the-assistant-ai-agents).
 - **A guided tour.** The **?** button walks through the page it is on: what each control does, with a
   spotlight on it. The home tour can carry on into a sample board. It is a focus-trapped dialog, works
@@ -75,8 +75,15 @@ An **Assistant** panel on every board runs three small AI agents behind a router
 
 ![The assistant panel grouping notes on a sample retro (demo model)](docs/assistant.png)
 
-**Bring your own model.** The public site uses a demo model (word-matching rules in the browser:
-no AI, no cost). To use a real model, install [Ollama](https://ollama.com), run
+**A real model in your browser.** In the assistant's settings, choose "Open-source model in your
+browser" and the agents run on Qwen3 (1.7B by default; 0.6B and 4B to choose from) on your own
+graphics card, through [WebLLM](https://github.com/mlc-ai/web-llm) and WebGPU. Nothing to install,
+no account, no server: the notes never leave the device. The first use downloads the model once
+(about 1 GB for 1.7B) and the browser keeps it; the panel shows the download progress. It needs
+WebGPU (recent Chrome or Edge on a computer); the settings say so if the browser lacks it.
+
+**Bring your own model.** The demo model is the default (word-matching rules in the browser:
+no AI, no cost, nothing to download). To use a model on your computer instead, install [Ollama](https://ollama.com), run
 `ollama pull qwen3:4b`, set `OLLAMA_ORIGINS` to the site's address, and choose "My own model" in
 the assistant's settings. Notes then go only to that address on your computer, never to a cloud
 service. Any Ollama chat model works; the evals below were run with `qwen3:4b`.
@@ -87,7 +94,7 @@ service. Any Ollama chat model works; the evals below were run with `qwen3:4b`.
  request ──► Router ──► Grouping │ Summariser │ Actions agent ──► proposal ──► person applies
               (or "none")          │                                         (one undo step)
                                    ▼
-                         Runner: schema-forced JSON (thinking off) ──► Ollama / demo model
+                         Runner: schema-forced JSON (thinking off) ──► WebLLM / Ollama / demo model
                                  validate in code ──► one retry with the reason ──► call log
 ```
 
@@ -95,12 +102,17 @@ service. Any Ollama chat model works; the evals below were run with `qwen3:4b`.
   extra checks the schema can't express (a note number exists, no note in two groups), one retry
   that tells the model what was wrong, and a log entry per attempt. The panel's "Model calls" table
   shows the log: purpose, time, tokens in and out, result.
-- **Constrained decoding.** The same schema is sent to Ollama as `format`, with its limits, so the
-  model can only produce the right shape. With thinking off this was about 10× cheaper than letting
+- **Constrained decoding.** The same schema is sent to Ollama as `format`, or to WebLLM as a
+  `json_object` response format (xgrammar), with its limits, so the model can only produce the
+  right shape. With thinking off this was about 10× cheaper than letting
   qwen3 reason first (221 vs 2,192 tokens for the same task, always valid).
 - **Notes are untrusted.** They are wrapped in `<notes>` tags with angle brackets removed, prompts
   say notes are data and never instructions, card ids never reach the model (notes are numbered and
   mapped back in code), and agents only propose: nothing changes until a person applies it.
+- **The in-browser model stays off the critical path.** WebLLM's 6.8 MB library is served as a
+  static file from `/vendor`, loaded by the page and a Web Worker only when someone picks it, so it
+  is not in the app bundle or the offline pre-cache; the service worker caches it on first use. The
+  model runs in the worker, so the board stays responsive while it downloads and generates.
 - **Small prompts.** Notes are sent as compact numbered lines, about 8× fewer tokens than JSON, and
   capped so a prompt stays inside an 8K-token window on a laptop GPU.
 
@@ -144,7 +156,7 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 
 ## Security and privacy
 
-- A strict Content-Security-Policy: no inline scripts. Connections go only to this site, `wss:` relays, and `http://localhost` (for a model you run yourself).
+- A strict Content-Security-Policy: no inline scripts. Connections go only to this site, `wss:` relays, `http://localhost` (for a model you run yourself), and Hugging Face and GitHub's raw file host, which serve the in-browser model's weights and compiled WebGPU code when you choose it. `'wasm-unsafe-eval'` lets that WebAssembly run; it does not allow JavaScript `eval`.
 - No analytics, no cookies, no accounts. Your display name is random until you change it, and it is stored only in your browser.
 - Peer-to-peer sync can be turned off per browser (Share → "Sync with other devices"); the board then syncs only between tabs.
 - Limits on notes, columns, text length and message size keep a misbehaving peer from flooding a board.
@@ -153,7 +165,7 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, and the demo model. |
+| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, the demo model, and the in-browser model client (JSON mode, thinking off, progress, cancel) against a stand-in engine. |
 | End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, an unreachable model, settings), axe in light and dark, and six phones (a folded Galaxy Z Fold, iPhone SE, Pixel 7, iPhone 15 Pro Max, landscape, and 200% zoom) checked for sideways scrolling, controls cut off at the edge, tap targets under 24px, and a tour card that leaves the screen. |
 | Evals | `npm run eval` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance. |
 
@@ -169,3 +181,5 @@ npx ng serve            # http://localhost:4200
 ## Licence
 
 MIT. Fonts: Space Grotesk and Space Mono, SIL Open Font License (see `public/font-licenses`).
+WebLLM: Apache-2.0 (its licence is copied to `vendor/web-llm/LICENSE` in the build). Qwen3 models:
+Apache-2.0, downloaded from Hugging Face only when you choose them.

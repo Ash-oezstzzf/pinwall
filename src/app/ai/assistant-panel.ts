@@ -13,6 +13,7 @@ import { BoardContext } from '../board/board-context';
 import { AgentResult, Route, route as routeRequest, runAgent } from './agents';
 import { AiSettingsDialog } from './ai-settings-dialog';
 import { AiSettingsService } from './ai-settings.service';
+import { browserModelStatus } from './browser-client';
 
 type State =
   | { status: 'idle' }
@@ -40,6 +41,7 @@ export class AssistantPanel {
   private readonly ctx = inject(BoardContext);
   private readonly dialog = inject(Dialog);
   protected readonly ai = inject(AiSettingsService);
+  protected readonly loadStatus = browserModelStatus.asReadonly();
   readonly closed = output<void>();
 
   protected readonly state = signal<State>({ status: 'idle' });

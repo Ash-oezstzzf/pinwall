@@ -73,6 +73,24 @@
             @if (ai.settings().mode === 'ollama') {
               <p class="muted">A local model can take a minute on a laptop.</p>
             }
+            @if (ai.settings().mode === 'browser') {
+              @let load = loadStatus();
+              @if (load.state === 'loading') {
+                <div class="load">
+                  <progress
+                    max="100"
+                    [value]="load.progress * 100"
+                    aria-label="Loading the in-browser model"
+                  ></progress>
+                  <p class="muted">
+                    Loading the model: {{ (load.progress * 100).toFixed(0) }}%. The first time it
+                    downloads; after that it starts from the browser's cache.
+                  </p>
+                </div>
+              } @else {
+                <p class="muted">The model runs on your graphics card; this can take a moment.</p>
+              }
+            }
           }
         }
       }

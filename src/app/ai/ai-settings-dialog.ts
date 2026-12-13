@@ -2,6 +2,7 @@ import { DialogRef } from '@angular/cdk/dialog';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { AiSettings, AiSettingsService } from './ai-settings.service';
+import { BROWSER_MODELS, hasWebGpu } from './browser-models';
 import { OllamaClient } from './model-client';
 
 @Component({
@@ -28,6 +29,16 @@ import { OllamaClient } from './model-client';
           </span>
         </label>
         <label class="choice">
+          <input type="radio" name="mode" value="browser" [(ngModel)]="draft.mode" />
+          <span>
+            <strong>Open-source model in your browser</strong>
+            <span class="hint">
+              A real AI model (Qwen3) runs on this device's graphics card. Free, no account, and
+              your notes never leave this device. The first use downloads the model once.
+            </span>
+          </span>
+        </label>
+        <label class="choice">
           <input type="radio" name="mode" value="ollama" [(ngModel)]="draft.mode" />
           <span>
             <strong>My own model (Ollama)</strong>
@@ -38,6 +49,38 @@ import { OllamaClient } from './model-client';
           </span>
         </label>
       </fieldset>
+
+      @if (draft.mode === 'browser') {
+        <div class="fields">
+          <label for="ai-browser-model">Model</label>
+          <select
+            id="ai-browser-model"
+            class="input"
+            name="browserModel"
+            [(ngModel)]="draft.browserModel"
+          >
+            @for (m of browserModels; track m.id) {
+              <option [value]="m.id">
+                {{ m.name }}: {{ m.download }} download, needs {{ m.memory }} of graphics memory
+              </option>
+            }
+          </select>
+        </div>
+        <p class="status" role="status">
+          @switch (gpu()) {
+            @case ('checking') {
+              Checking for WebGPU…
+            }
+            @case ('yes') {
+              This browser supports WebGPU. The model loads when you first ask the assistant.
+            }
+            @case ('no') {
+              <strong>This browser can't run it:</strong> it needs WebGPU (recent Chrome or Edge on
+              a computer). You can still use the demo model or Ollama.
+            }
+          }
+        </p>
+      }
 
       @if (draft.mode === 'ollama') {
         <div class="fields">
@@ -153,6 +196,13 @@ import { OllamaClient } from './model-client';
       font-size: 0.82rem;
       overflow-wrap: anywhere;
     }
+    select.input {
+      max-width: 100%;
+      font-size: 0.85rem;
+    }
+    p.status {
+      margin: 0.8rem 0 !important;
+    }
     @media (max-width: 480px) {
       .fields {
         grid-template-columns: 1fr;
@@ -167,6 +217,12 @@ export class AiSettingsDialog {
   protected readonly testing = signal(false);
   protected readonly status = signal('');
   protected readonly origin = location.origin;
+  protected readonly browserModels = BROWSER_MODELS;
+  protected readonly gpu = signal<'checking' | 'yes' | 'no'>('checking');
+
+  constructor() {
+    void hasWebGpu().then((ok) => this.gpu.set(ok ? 'yes' : 'no'));
+  }
 
   protected async test(): Promise<void> {
     this.testing.set(true);

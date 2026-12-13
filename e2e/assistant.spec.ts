@@ -119,6 +119,77 @@ test('switches between the demo and a local model in settings', async ({ page })
   await expect(page.getByText('llama3.2:3b via Ollama')).toBeVisible();
 });
 
+/**
+ * Stands in for WebLLM, which the app loads from /vendor only when the in-browser model is chosen:
+ * reports download progress, then answers the summary request. No model is downloaded in tests.
+ */
+const FAKE_WEBLLM = `
+export async function CreateWebWorkerMLCEngine(worker, modelId, options) {
+  window.__webllmModel = modelId;
+  options.initProgressCallback({ progress: 0.42, text: 'Fetching weights' });
+  await new Promise((r) => setTimeout(r, 1500));
+  options.initProgressCallback({ progress: 1, text: 'Ready' });
+  return {
+    interruptGenerate() {},
+    chat: { completions: { async create(request) {
+      window.__webllmRequests = (window.__webllmRequests || []).concat([request]);
+      return {
+        choices: [{ finish_reason: 'stop', message: { content: JSON.stringify({
+          overview: 'A good sprint: the sign-up flow shipped early, but reviews are slow.',
+          wentWell: ['Shipped the sign-up flow a week early'],
+          toImprove: ['Reviews wait too long'],
+        }) } }],
+        usage: { prompt_tokens: 300, completion_tokens: 40 },
+      };
+    } } },
+  };
+}`;
+
+async function fakeWebGpu(page: Page, available: boolean): Promise<void> {
+  await page.addInitScript((ok) => {
+    Object.defineProperty(navigator, 'gpu', {
+      configurable: true,
+      value: ok ? { requestAdapter: async () => ({}) } : undefined,
+    });
+  }, available);
+}
+
+test('runs an open-source model in the browser, with download progress', async ({ page }) => {
+  await fakeWebGpu(page, true);
+  await page.route('**/vendor/web-llm/index.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: FAKE_WEBLLM }),
+  );
+  await page.route('**/vendor/webllm-worker.js', (route) =>
+    route.fulfill({ contentType: 'text/javascript', body: 'self.onmessage = () => {};' }),
+  );
+  await openSampleWithAssistant(page);
+  await page.getByRole('button', { name: 'Change model' }).click();
+  await page.getByLabel(/Open-source model in your browser/).check();
+  await expect(page.getByText('This browser supports WebGPU.')).toBeVisible();
+  await expect(page.getByLabel('Model', { exact: true })).toHaveValue('Qwen3-1.7B-q4f16_1-MLC');
+  await page.getByRole('button', { name: 'Save' }).click();
+  await expect(page.getByText('Qwen3 1.7B in your browser')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Summarise' }).click();
+  await expect(
+    page.getByRole('progressbar', { name: 'Loading the in-browser model' }),
+  ).toBeVisible();
+  await expect(page.getByText('Loading the model: 42%')).toBeVisible();
+  await expect(page.getByText('A good sprint: the sign-up flow shipped early')).toBeVisible();
+  expect(await page.evaluate(() => (window as any).__webllmModel)).toBe('Qwen3-1.7B-q4f16_1-MLC');
+  const request = await page.evaluate(() => (window as any).__webllmRequests[0]);
+  expect(request.extra_body).toEqual({ enable_thinking: false });
+  expect(request.response_format.type).toBe('json_object');
+});
+
+test('says plainly when the browser cannot run a model', async ({ page }) => {
+  await fakeWebGpu(page, false);
+  await openSampleWithAssistant(page);
+  await page.getByRole('button', { name: 'Change model' }).click();
+  await page.getByLabel(/Open-source model in your browser/).check();
+  await expect(page.getByText("This browser can't run it:")).toBeVisible();
+});
+
 for (const theme of ['light', 'dark'] as const) {
   test(`the assistant has no axe violations in the ${theme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme: theme });
@@ -136,5 +207,10 @@ for (const theme of ['light', 'dark'] as const) {
     await page.getByLabel(/My own model \(Ollama\)/).check();
     const dialog = await new AxeBuilder({ page }).include('.ai-settings').withTags(tags).analyze();
     expect(dialog.violations).toEqual([]);
+
+    await page.getByLabel(/Open-source model in your browser/).check();
+    await expect(page.getByLabel('Model', { exact: true })).toBeVisible();
+    const browser = await new AxeBuilder({ page }).include('.ai-settings').withTags(tags).analyze();
+    expect(browser.violations).toEqual([]);
   });
 }

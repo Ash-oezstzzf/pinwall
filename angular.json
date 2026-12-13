@@ -22,6 +22,16 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "index.js",
+                "input": "node_modules/@mlc-ai/web-llm/lib",
+                "output": "vendor/web-llm"
+              },
+              {
+                "glob": "LICENSE",
+                "input": "node_modules/@mlc-ai/web-llm",
+                "output": "vendor/web-llm"
               }
             ],
             "styles": [
