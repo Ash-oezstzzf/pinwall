@@ -212,6 +212,52 @@ test("reveal mode hides other people's notes until someone reveals them", async 
   ).toBeEnabled();
 });
 
+test('the retro timer counts down for everyone and says when time is up', async ({
+  page,
+  context,
+}) => {
+  // A controllable clock for both tabs, so the test can jump ahead instead of waiting minutes.
+  await context.clock.install();
+  await createBoard(page, 'Timed retro');
+  await addNote(page, 'Went well', 'Pairing on the release');
+
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await expect(other.getByLabel('Board name')).toHaveValue('Timed retro');
+
+  await page.getByRole('button', { name: 'Timer', exact: true }).click();
+  const bar = page.getByRole('region', { name: 'Retro timer' });
+  await expect(bar).toContainText('Start a countdown that everyone on the board sees');
+  await bar.getByRole('button', { name: '3 min' }).click();
+  await expect(bar.getByRole('timer')).toHaveText('3:00');
+  await expect(bar).toContainText('left of 3 minutes');
+  await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeDisabled();
+
+  // The other tab sees the same countdown, and can add time for everyone.
+  const otherBar = other.getByRole('region', { name: 'Retro timer' });
+  await expect(otherBar.getByRole('timer')).toHaveText(/^[23]:\d\d$/);
+  await otherBar.getByRole('button', { name: '+1 min' }).click();
+  await expect(bar).toContainText('left of 4 minutes');
+
+  const tags = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+  expect((await new AxeBuilder({ page }).withTags(tags).analyze()).violations).toEqual([]);
+
+  // Undo takes back your last note, not the timer everyone is watching.
+  await page.locator('body').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('Control+z');
+  await expect(column(page, 'Went well').locator('app-note-card')).toHaveCount(0);
+  await expect(bar.getByRole('timer')).toBeVisible();
+
+  await context.clock.fastForward('04:05');
+  await expect(bar).toContainText('Time’s up.');
+  await expect(otherBar).toContainText('Time’s up.');
+  await expect(bar.getByRole('timer')).toHaveCount(0);
+
+  await otherBar.getByRole('button', { name: 'Clear timer' }).click();
+  await expect(bar).toBeHidden();
+  await expect(page.getByRole('button', { name: 'Timer', exact: true })).toBeEnabled();
+});
+
 test('a board this browser has never seen waits for someone who has it', async ({ page }) => {
   await page.goto('./b/abcdefghijkm#abcdefghijkmnopqrstuvw');
   await expect(

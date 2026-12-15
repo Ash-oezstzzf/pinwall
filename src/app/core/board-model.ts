@@ -6,7 +6,7 @@ import { byPosition, positionAt } from './order';
  * The board lives in one Y.Doc, a CRDT: every peer applies edits in any order and still ends up
  * with the same board, without a server deciding who wins.
  *
- *   meta     Y.Map   title, template, version, hidden
+ *   meta     Y.Map   title, template, version, hidden, timer: Y.Map { endsAt, duration }
  *   columns  Y.Map   id -> Y.Map { title, pos }
  *   cards    Y.Map   id -> Y.Map { column, pos, color, text: Y.Text, author, authorId, createdAt, votes: Y.Map }
  *
@@ -23,10 +23,30 @@ export const LIMITS = {
   text: 600,
   cards: 400,
   columns: 8,
+  /** The longest retro timer, and the most a running one can be extended to. */
+  timerMs: 60 * 60_000,
 } as const;
 
 /** Transaction origin for edits made in this tab; the undo manager tracks only these. */
 export const LOCAL = Symbol('local-edit');
+
+/**
+ * Origin for retro-timer edits. They sync like any edit but are not undo steps: Ctrl+Z should take
+ * back your last note, not stop the countdown everyone is watching.
+ */
+export const TIMER = Symbol('timer-edit');
+
+/**
+ * A shared countdown. It stores when it ends, not how much is left, so every peer counts down to the
+ * same moment without sending a tick each second. Peers whose clocks disagree by a few seconds see
+ * the same few seconds of difference, which is fine for a retro.
+ */
+export interface TimerView {
+  /** Epoch milliseconds when time is up. */
+  endsAt: number;
+  /** The length it was started with, for "of 5 minutes" and the progress bar. */
+  duration: number;
+}
 
 export type TemplateId = 'retro' | 'kanban' | 'brainstorm';
 
@@ -70,6 +90,8 @@ export interface BoardView {
   cardCount: number;
   /** Retro "reveal" mode: everyone sees only their own notes until someone reveals the rest. */
   hidden: boolean;
+  /** The shared retro timer, or null when none is set. */
+  timer: TimerView | null;
 }
 
 export type SortMode = 'manual' | 'votes';
@@ -117,6 +139,53 @@ export class BoardModel {
 
   isHidden(): boolean {
     return this.meta.get('hidden') === true;
+  }
+
+  /** Starts (or restarts) the shared timer for everyone on the board. */
+  startTimer(durationMs: number, now = Date.now()): void {
+    const duration = Math.round(Math.min(Math.max(durationMs, 1000), LIMITS.timerMs));
+    this.doc.transact(() => {
+      const timer = new Y.Map<number>();
+      timer.set('endsAt', now + duration);
+      timer.set('duration', duration);
+      this.meta.set('timer', timer);
+    }, TIMER);
+  }
+
+  /**
+   * Gives a running timer more time. If it has already run out, it starts again with just the extra
+   * time. Either way it never runs longer than the limit from now.
+   */
+  extendTimer(extraMs: number, now = Date.now()): void {
+    const timer = this.timer();
+    if (!timer) return;
+    const from = Math.max(timer.endsAt, now);
+    const endsAt = Math.min(from + extraMs, now + LIMITS.timerMs);
+    const duration = timer.endsAt > now ? timer.duration + (endsAt - timer.endsAt) : endsAt - now;
+    this.doc.transact(() => {
+      const next = new Y.Map<number>();
+      next.set('endsAt', endsAt);
+      next.set('duration', Math.min(duration, LIMITS.timerMs));
+      this.meta.set('timer', next);
+    }, TIMER);
+  }
+
+  /**
+   * Stops and clears the timer for everyone. If someone adds time at the same moment on another
+   * device, the CRDT keeps their newer timer: the countdown carries on rather than vanishing.
+   */
+  clearTimer(): void {
+    if (this.meta.has('timer')) this.doc.transact(() => this.meta.delete('timer'), TIMER);
+  }
+
+  /** The timer as stored, checked because a peer may have written anything. */
+  timer(): TimerView | null {
+    const timer = this.meta.get('timer');
+    if (!isMap(timer)) return null;
+    const endsAt = num(timer.get('endsAt'), NaN);
+    const duration = num(timer.get('duration'), NaN);
+    if (!Number.isFinite(endsAt) || !(duration > 0) || duration > LIMITS.timerMs) return null;
+    return { endsAt, duration };
   }
 
   addColumn(title: string): string | null {
@@ -259,6 +328,7 @@ export class BoardModel {
       columns: columns.map((c) => ({ ...c, cards: (byColumn.get(c.id) ?? []).sort(order) })),
       cardCount,
       hidden,
+      timer: this.timer(),
     };
   }
 

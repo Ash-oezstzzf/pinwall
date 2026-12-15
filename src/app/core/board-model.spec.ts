@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as Y from 'yjs';
-import { BoardModel, LIMITS, seedSample } from './board-model';
+import { BoardModel, LIMITS, LOCAL, seedSample } from './board-model';
 
 function board(template: 'retro' | 'kanban' = 'retro') {
   const doc = new Y.Doc();
@@ -233,6 +233,60 @@ describe('concurrent edits (CRDT merge)', () => {
       model.setHidden(true);
       expect(model.view('').columns[0].cards[0]).toMatchObject({ mine: false, concealed: true });
       expect(model.view('ana').columns[0].cards[0]).toMatchObject({ mine: false, concealed: true });
+    });
+  });
+  describe('retro timer', () => {
+    const MIN = 60_000;
+
+    it('reaches every peer as the same end time, without being an undo step', () => {
+      const { a, b } = forked();
+      a.startTimer(5 * MIN, 1_000_000);
+      merge(a, b);
+      expect(b.view('ben').timer).toEqual({ endsAt: 1_000_000 + 5 * MIN, duration: 5 * MIN });
+
+      const undo = new Y.UndoManager([a.meta], { trackedOrigins: new Set([LOCAL]) });
+      a.extendTimer(MIN, 1_000_000);
+      expect(undo.undoStack).toHaveLength(0);
+      expect(a.timer()).toEqual({ endsAt: 1_000_000 + 6 * MIN, duration: 6 * MIN });
+
+      merge(a, b);
+      b.clearTimer();
+      merge(a, b);
+      expect(a.view('ana').timer).toBeNull();
+    });
+
+    it('keeps the countdown when one person adds time while another stops it', () => {
+      const { a, b } = forked();
+      a.startTimer(5 * MIN, 0);
+      merge(a, b);
+      a.extendTimer(MIN, MIN);
+      b.clearTimer();
+      merge(a, b);
+      expect(a.timer()).toEqual(b.timer());
+      expect(a.timer()?.endsAt).toBe(6 * MIN);
+    });
+
+    it('restarts a finished timer with just the extra time, and caps every timer at an hour', () => {
+      const { model } = board();
+      model.startTimer(3 * MIN, 0);
+      model.extendTimer(MIN, 10 * MIN);
+      expect(model.timer()).toEqual({ endsAt: 11 * MIN, duration: MIN });
+
+      model.startTimer(5 * 60 * MIN, 0);
+      expect(model.timer()?.duration).toBe(LIMITS.timerMs);
+      model.extendTimer(30 * MIN, 0);
+      expect(model.timer()?.endsAt).toBe(LIMITS.timerMs);
+    });
+
+    it('ignores a malformed timer from a peer', () => {
+      const { model } = board();
+      const bad = new Y.Map<unknown>();
+      bad.set('endsAt', 'soon');
+      bad.set('duration', 5);
+      model.meta.set('timer', bad);
+      expect(model.view('ana').timer).toBeNull();
+      model.meta.set('timer', 42);
+      expect(model.timer()).toBeNull();
     });
   });
 });

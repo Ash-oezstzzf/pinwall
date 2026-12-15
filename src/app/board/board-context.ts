@@ -97,6 +97,24 @@ export class BoardContext {
     );
   }
 
+  /** Starts the shared retro timer for everyone on the board. */
+  startTimer(minutes: number): void {
+    this.session()?.model.startTimer(minutes * 60_000);
+    this.announce(
+      `Timer started: ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} for everyone.`,
+    );
+  }
+
+  extendTimer(minutes: number): void {
+    this.session()?.model.extendTimer(minutes * 60_000);
+    this.announce(`Added ${minutes} ${minutes === 1 ? 'minute' : 'minutes'} to the timer.`);
+  }
+
+  clearTimer(): void {
+    this.session()?.model.clearTimer();
+    this.announce('Timer stopped.');
+  }
+
   setColor(cardId: string, color: NoteColor): void {
     this.session()?.step((m) => m.setColor(cardId, color));
   }

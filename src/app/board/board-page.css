@@ -284,3 +284,70 @@
   border-radius: 50%;
   background: var(--accent);
 }
+
+/* Retro timer. Shares the pinned-card look of the reveal bar. */
+.timer-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  max-width: 60rem;
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.9rem;
+  border: 2.5px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 3px 3px 0 var(--line);
+}
+.timer-bar .pin {
+  position: absolute;
+  top: -9px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  translate: -50% 0;
+  border: 2.5px solid var(--line);
+  border-radius: 50%;
+  background: var(--accent);
+}
+.timer-bar .time {
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  min-width: 4.5ch;
+}
+.timer-bar .what {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+.timer-bar .bar {
+  order: 10;
+  flex: 1 0 100%;
+  height: 6px;
+  border: 1.5px solid var(--line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.timer-bar .bar > span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s linear;
+}
+.timer-bar.done {
+  animation: timer-done 0.6s ease-in-out 3;
+}
+@keyframes timer-done {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .timer-bar .bar > span {
+    transition: none;
+  }
+  .timer-bar.done {
+    animation: none;
+  }
+}

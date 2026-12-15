@@ -116,6 +116,18 @@
           }
         </button>
         <button
+          id="timer-toggle"
+          type="button"
+          class="btn small"
+          data-tour="timer"
+          [attr.aria-expanded]="timerOpen() || !!timer()"
+          aria-controls="timer-bar"
+          (click)="toggleTimer()"
+          [disabled]="!v || session()?.empty() || !!timer()"
+        >
+          <span aria-hidden="true">◷</span> Timer
+        </button>
+        <button
           type="button"
           class="btn small"
           data-tour="export"
@@ -169,6 +181,37 @@
       </section>
     } @else if (v) {
       <h1 class="visually-hidden">{{ v.title }}</h1>
+      @if (timer(); as t) {
+        <section id="timer-bar" class="timer-bar" [class.done]="t.done" aria-label="Retro timer">
+          <span class="pin" aria-hidden="true"></span>
+          @if (t.done) {
+            <strong class="time mono">0:00</strong>
+            <span class="what"><strong>Time’s up.</strong> Wrap up the last thought.</span>
+          } @else {
+            <span class="time mono" role="timer" [attr.aria-label]="t.spoken">{{ t.clock }}</span>
+            <span class="what"
+              >left of {{ t.of }} {{ t.of === 1 ? 'minute' : 'minutes' }}, for everyone on the
+              board.</span
+            >
+          }
+          <span class="bar" aria-hidden="true"
+            ><span [style.width.%]="t.progress * 100"></span
+          ></span>
+          <button type="button" class="btn small" (click)="extendTimer()">+1 min</button>
+          <button type="button" class="btn small" (click)="stopTimer()">
+            {{ t.done ? 'Clear timer' : 'Stop timer' }}
+          </button>
+        </section>
+      } @else if (timerOpen()) {
+        <section id="timer-bar" class="timer-bar" aria-label="Retro timer">
+          <span class="pin" aria-hidden="true"></span>
+          <span class="what">Start a countdown that everyone on the board sees:</span>
+          @for (m of timerChoices; track m) {
+            <button type="button" class="btn small" (click)="startTimer(m)">{{ m }} min</button>
+          }
+          <button type="button" class="btn small" (click)="toggleTimer()">Cancel</button>
+        </section>
+      }
       @if (v.hidden) {
         <p class="reveal-bar">
           <span class="pin" aria-hidden="true"></span>
