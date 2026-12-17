@@ -262,3 +262,20 @@
     rotate: 0deg;
   }
 }
+
+/* A note the assistant cites, shown for a moment after "Show". */
+:host(.spotlight) .note {
+  outline: 4px solid var(--focus);
+  outline-offset: 3px;
+  animation: spotlight 0.5s ease-in-out 2;
+}
+@keyframes spotlight {
+  50% {
+    scale: 1.04;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :host(.spotlight) .note {
+    animation: none;
+  }
+}

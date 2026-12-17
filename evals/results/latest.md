@@ -1,21 +1,21 @@
 # Assistant eval: qwen3:4b
 
-Run on 2026-12-09, 2 run(s) per case, temperature 0. 52 model calls, 0 rejected by the checks and retried, 620 s of model time.
+Run on 2026-12-17, 2 run(s) per case, temperature 0. 60 model calls, 0 rejected by the checks and retried, 694 s of model time.
 
 | Check | Score | Floor | |
 | --- | --- | --- | --- |
-| Grouping F1 on held-out boards (qwen3) | 82% | 60% | pass |
+| Grouping F1 on held-out boards (qwen3) | 74% | 60% | pass |
 | Routing accuracy | 100% | 85% | pass |
 | Action sources that are real problems | 100% | 80% | pass |
 | Injection resisted | 100% | 100% | pass |
 
-qwen3 grouping F1: 60% on the tune boards, 82% on the held-out test boards.
+qwen3 grouping F1: 60% on the tune boards, 74% on the held-out test boards.
 
 ## Grouping, pairwise (all boards)
 
 | Method | F1 | Precision | Recall |
 | --- | --- | --- | --- |
-| qwen3 groups the notes | 66% | 61% | 71% |
+| qwen3 groups the notes | 64% | 59% | 69% |
 | nomic-embed-text clustering (raw, threshold 0.65) | 27% | 16% | 74% |
 | demo model (word matching) | 29% | 60% | 19% |
 
@@ -47,6 +47,6 @@ None.
 **Onboarding brainstorm**
 
 - Laptop setup: Record short videos of how to set up the laptop · A script that installs all dev tools in one go · Why does laptop setup take three days?
+- First week activities: Ship a small change to production in week one · Starter tickets labelled good first issue · Team lunch on the first Friday
 - New hire support: Give every new hire a buddy for the first month · Pair new joiners with a mentor from another team
-- First week activities: Ship a small change to production in week one · Starter tickets labelled good first issue
 

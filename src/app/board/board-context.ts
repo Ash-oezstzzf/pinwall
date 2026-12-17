@@ -23,6 +23,9 @@ export class BoardContext {
   readonly session = signal<BoardSession | null>(null);
   /** The note whose drag handle should take focus after it re-renders (keyboard moves). */
   readonly focusRequest = signal<string | null>(null);
+  /** A note to highlight briefly, such as one the assistant cites. */
+  readonly spotlight = signal<string | null>(null);
+  private spotlightTimer: ReturnType<typeof setTimeout> | undefined;
   readonly toast = signal<Toast | null>(null);
   private toastTimer: ReturnType<typeof setTimeout> | undefined;
 
@@ -95,6 +98,14 @@ export class BoardContext {
         ? 'Notes are hidden. Everyone sees only their own until someone reveals them.'
         : 'All notes revealed.',
     );
+  }
+
+  /** Moves focus to a note and highlights it for a moment. */
+  showNote(cardId: string): void {
+    clearTimeout(this.spotlightTimer);
+    this.spotlight.set(cardId);
+    this.focusRequest.set(cardId);
+    this.spotlightTimer = setTimeout(() => this.spotlight.set(null), 2500);
   }
 
   /** Starts the shared retro timer for everyone on the board. */

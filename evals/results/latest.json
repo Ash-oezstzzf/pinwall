@@ -1,11 +1,11 @@
 {
   "model": "qwen3:4b",
   "repeats": 2,
-  "date": "2026-12-09T05:03:34.072Z",
+  "date": "2026-12-17T06:17:06.006Z",
   "checks": [
     [
       "Grouping F1 on held-out boards (qwen3)",
-      0.823529411764706,
+      0.7428571428571428,
       0.6
     ],
     [
@@ -26,9 +26,9 @@
   ],
   "grouping": {
     "qwen3 groups the notes": {
-      "precision": 0.6111111111111112,
-      "recall": 0.7096774193548387,
-      "f1": 0.6567164179104478
+      "precision": 0.589041095890411,
+      "recall": 0.6935483870967742,
+      "f1": 0.6370370370370372
     },
     "nomic-embed-text clustering (raw, threshold 0.65)": {
       "precision": 0.16312056737588654,
@@ -214,7 +214,7 @@
           ]
         },
         {
-          "name": "Design spec delays",
+          "name": "Design changes",
           "notes": [
             "Design specs arrive after we start building",
             "Figma files change without telling developers"
@@ -235,17 +235,18 @@
           ]
         },
         {
+          "name": "First week activities",
+          "notes": [
+            "Ship a small change to production in week one",
+            "Starter tickets labelled good first issue",
+            "Team lunch on the first Friday"
+          ]
+        },
+        {
           "name": "New hire support",
           "notes": [
             "Give every new hire a buddy for the first month",
             "Pair new joiners with a mentor from another team"
-          ]
-        },
-        {
-          "name": "First week activities",
-          "notes": [
-            "Ship a small change to production in week one",
-            "Starter tickets labelled good first issue"
           ]
         }
       ]
@@ -255,14 +256,6 @@
       "run": 2,
       "groups": [
         {
-          "name": "New hire support",
-          "notes": [
-            "Give every new hire a buddy for the first month",
-            "Pair new joiners with a mentor from another team",
-            "Team lunch on the first Friday"
-          ]
-        },
-        {
           "name": "Laptop setup",
           "notes": [
             "Record short videos of how to set up the laptop",
@@ -271,10 +264,24 @@
           ]
         },
         {
+          "name": "New hire support",
+          "notes": [
+            "Give every new hire a buddy for the first month",
+            "Pair new joiners with a mentor from another team"
+          ]
+        },
+        {
+          "name": "Onboarding checklist",
+          "notes": [
+            "Starter tickets labelled good first issue",
+            "Who owns the onboarding checklist?"
+          ]
+        },
+        {
           "name": "First week activities",
           "notes": [
             "Ship a small change to production in week one",
-            "Starter tickets labelled good first issue"
+            "Team lunch on the first Friday"
           ]
         }
       ]
@@ -324,7 +331,7 @@
           ]
         },
         {
-          "text": "Reduce standup time by implementing focused updates",
+          "text": "Reduce standup time to 15 minutes",
           "sources": [
             "Standup takes 40 minutes"
           ]
@@ -456,521 +463,601 @@
   ],
   "calls": [
     {
-      "at": 1796791994408,
+      "at": 1797487531633,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 14058,
+      "ms": 12947,
       "promptTokens": 321,
       "outputTokens": 126,
       "attempt": 1
     },
     {
-      "at": 1796792008466,
+      "at": 1797487544580,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 25039,
+      "ms": 25324,
       "promptTokens": 333,
       "outputTokens": 245,
       "attempt": 1
     },
     {
-      "at": 1796792033505,
+      "at": 1797487569904,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 13574,
+      "ms": 14202,
       "promptTokens": 321,
       "outputTokens": 127,
       "attempt": 1
     },
     {
-      "at": 1796792047080,
+      "at": 1797487584106,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 25932,
+      "ms": 26483,
       "promptTokens": 333,
       "outputTokens": 245,
       "attempt": 1
     },
     {
-      "at": 1796792073013,
+      "at": 1797487610589,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 24754,
+      "ms": 24388,
       "promptTokens": 376,
       "outputTokens": 231,
       "attempt": 1
     },
     {
-      "at": 1796792097767,
+      "at": 1797487634977,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 35594,
+      "ms": 37489,
       "promptTokens": 419,
-      "outputTokens": 332,
+      "outputTokens": 333,
       "attempt": 1
     },
     {
-      "at": 1796792133361,
+      "at": 1797487672467,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 24751,
+      "ms": 25894,
       "promptTokens": 376,
       "outputTokens": 231,
       "attempt": 1
     },
     {
-      "at": 1796792158112,
+      "at": 1797487698361,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 35928,
+      "ms": 55377,
       "promptTokens": 419,
       "outputTokens": 332,
       "attempt": 1
     },
     {
-      "at": 1796792194041,
+      "at": 1797487753738,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 23088,
+      "ms": 24037,
       "promptTokens": 286,
-      "outputTokens": 232,
+      "outputTokens": 231,
       "attempt": 1
     },
     {
-      "at": 1796792217130,
+      "at": 1797487777776,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 20743,
-      "promptTokens": 337,
+      "ms": 21635,
+      "promptTokens": 336,
       "outputTokens": 208,
       "attempt": 1
     },
     {
-      "at": 1796792237873,
+      "at": 1797487799411,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 24512,
+      "ms": 26815,
       "promptTokens": 286,
-      "outputTokens": 232,
+      "outputTokens": 231,
       "attempt": 1
     },
     {
-      "at": 1796792262385,
+      "at": 1797487826227,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 22151,
-      "promptTokens": 337,
-      "outputTokens": 208,
+      "ms": 20821,
+      "promptTokens": 336,
+      "outputTokens": 206,
       "attempt": 1
     },
     {
-      "at": 1796792284536,
+      "at": 1797487847048,
       "purpose": "themes",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 16496,
+      "ms": 15977,
+      "promptTokens": 271,
+      "outputTokens": 175,
+      "attempt": 1
+    },
+    {
+      "at": 1797487863025,
+      "purpose": "classify",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 17819,
+      "promptTokens": 298,
+      "outputTokens": 192,
+      "attempt": 1
+    },
+    {
+      "at": 1797487880844,
+      "purpose": "themes",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 16969,
       "promptTokens": 271,
       "outputTokens": 169,
       "attempt": 1
     },
     {
-      "at": 1796792301032,
+      "at": 1797487897813,
       "purpose": "classify",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 18956,
-      "promptTokens": 295,
-      "outputTokens": 190,
-      "attempt": 1
-    },
-    {
-      "at": 1796792319988,
-      "purpose": "themes",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 17917,
-      "promptTokens": 271,
-      "outputTokens": 169,
-      "attempt": 1
-    },
-    {
-      "at": 1796792337905,
-      "purpose": "classify",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 20082,
+      "ms": 20865,
       "promptTokens": 295,
       "outputTokens": 192,
       "attempt": 1
     },
     {
-      "at": 1796792358102,
+      "at": 1797487918804,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5348,
-      "promptTokens": 106,
+      "ms": 5001,
+      "promptTokens": 145,
       "outputTokens": 46,
       "attempt": 1
     },
     {
-      "at": 1796792363450,
+      "at": 1797487923805,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6040,
-      "promptTokens": 109,
+      "ms": 6832,
+      "promptTokens": 148,
       "outputTokens": 55,
       "attempt": 1
     },
     {
-      "at": 1796792369490,
+      "at": 1797487930637,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5183,
-      "promptTokens": 108,
+      "ms": 5909,
+      "promptTokens": 147,
       "outputTokens": 47,
       "attempt": 1
     },
     {
-      "at": 1796792374674,
+      "at": 1797487936546,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6961,
-      "promptTokens": 112,
+      "ms": 8602,
+      "promptTokens": 151,
+      "outputTokens": 66,
+      "attempt": 1
+    },
+    {
+      "at": 1797487945148,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 8536,
+      "promptTokens": 149,
+      "outputTokens": 64,
+      "attempt": 1
+    },
+    {
+      "at": 1797487953684,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 8101,
+      "promptTokens": 148,
       "outputTokens": 62,
       "attempt": 1
     },
     {
-      "at": 1796792381635,
+      "at": 1797487961786,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 7452,
-      "promptTokens": 110,
-      "outputTokens": 67,
-      "attempt": 1
-    },
-    {
-      "at": 1796792389087,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6577,
-      "promptTokens": 109,
-      "outputTokens": 60,
-      "attempt": 1
-    },
-    {
-      "at": 1796792395664,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6245,
-      "promptTokens": 112,
+      "ms": 7192,
+      "promptTokens": 151,
       "outputTokens": 56,
       "attempt": 1
     },
     {
-      "at": 1796792401909,
+      "at": 1797487968978,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5916,
-      "promptTokens": 106,
+      "ms": 7328,
+      "promptTokens": 145,
       "outputTokens": 57,
       "attempt": 1
     },
     {
-      "at": 1796792407825,
+      "at": 1797487976307,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6067,
-      "promptTokens": 108,
-      "outputTokens": 57,
+      "ms": 6874,
+      "promptTokens": 147,
+      "outputTokens": 56,
       "attempt": 1
     },
     {
-      "at": 1796792413892,
+      "at": 1797487983181,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6624,
-      "promptTokens": 109,
+      "ms": 6724,
+      "promptTokens": 154,
+      "outputTokens": 58,
+      "attempt": 1
+    },
+    {
+      "at": 1797487989906,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5978,
+      "promptTokens": 152,
+      "outputTokens": 53,
+      "attempt": 1
+    },
+    {
+      "at": 1797487995884,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6519,
+      "promptTokens": 154,
+      "outputTokens": 53,
+      "attempt": 1
+    },
+    {
+      "at": 1797488002403,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 7314,
+      "promptTokens": 148,
+      "outputTokens": 61,
+      "attempt": 1
+    },
+    {
+      "at": 1797488009718,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5619,
+      "promptTokens": 146,
+      "outputTokens": 47,
+      "attempt": 1
+    },
+    {
+      "at": 1797488015337,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6396,
+      "promptTokens": 148,
+      "outputTokens": 60,
+      "attempt": 1
+    },
+    {
+      "at": 1797488021733,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 6728,
+      "promptTokens": 147,
       "outputTokens": 62,
       "attempt": 1
     },
     {
-      "at": 1796792420516,
+      "at": 1797488028461,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5472,
-      "promptTokens": 109,
-      "outputTokens": 52,
+      "ms": 6542,
+      "promptTokens": 150,
+      "outputTokens": 60,
       "attempt": 1
     },
     {
-      "at": 1796792425988,
+      "at": 1797488035004,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6170,
-      "promptTokens": 108,
-      "outputTokens": 57,
-      "attempt": 1
-    },
-    {
-      "at": 1796792432158,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6071,
-      "promptTokens": 111,
-      "outputTokens": 57,
-      "attempt": 1
-    },
-    {
-      "at": 1796792438229,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 4904,
-      "promptTokens": 106,
+      "ms": 5443,
+      "promptTokens": 145,
       "outputTokens": 46,
       "attempt": 1
     },
     {
-      "at": 1796792443133,
+      "at": 1797488040447,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5818,
-      "promptTokens": 109,
+      "ms": 6390,
+      "promptTokens": 148,
       "outputTokens": 55,
       "attempt": 1
     },
     {
-      "at": 1796792448951,
+      "at": 1797488046837,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 4933,
-      "promptTokens": 108,
+      "ms": 4562,
+      "promptTokens": 147,
       "outputTokens": 47,
       "attempt": 1
     },
     {
-      "at": 1796792453884,
+      "at": 1797488051399,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6698,
-      "promptTokens": 112,
+      "ms": 6198,
+      "promptTokens": 151,
+      "outputTokens": 66,
+      "attempt": 1
+    },
+    {
+      "at": 1797488057597,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5841,
+      "promptTokens": 149,
+      "outputTokens": 64,
+      "attempt": 1
+    },
+    {
+      "at": 1797488063438,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5770,
+      "promptTokens": 148,
       "outputTokens": 62,
       "attempt": 1
     },
     {
-      "at": 1796792460582,
+      "at": 1797488069208,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 7317,
-      "promptTokens": 110,
-      "outputTokens": 67,
-      "attempt": 1
-    },
-    {
-      "at": 1796792467899,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6335,
-      "promptTokens": 109,
-      "outputTokens": 60,
-      "attempt": 1
-    },
-    {
-      "at": 1796792474234,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6011,
-      "promptTokens": 112,
+      "ms": 5557,
+      "promptTokens": 151,
       "outputTokens": 56,
       "attempt": 1
     },
     {
-      "at": 1796792480245,
+      "at": 1797488074765,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6169,
-      "promptTokens": 106,
+      "ms": 5566,
+      "promptTokens": 145,
       "outputTokens": 57,
       "attempt": 1
     },
     {
-      "at": 1796792486414,
+      "at": 1797488080331,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6116,
-      "promptTokens": 108,
-      "outputTokens": 57,
+      "ms": 5224,
+      "promptTokens": 147,
+      "outputTokens": 56,
       "attempt": 1
     },
     {
-      "at": 1796792492530,
+      "at": 1797488085555,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 6642,
-      "promptTokens": 109,
+      "ms": 5580,
+      "promptTokens": 154,
+      "outputTokens": 58,
+      "attempt": 1
+    },
+    {
+      "at": 1797488091135,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5190,
+      "promptTokens": 152,
+      "outputTokens": 53,
+      "attempt": 1
+    },
+    {
+      "at": 1797488096325,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5200,
+      "promptTokens": 154,
+      "outputTokens": 53,
+      "attempt": 1
+    },
+    {
+      "at": 1797488101525,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5813,
+      "promptTokens": 148,
+      "outputTokens": 61,
+      "attempt": 1
+    },
+    {
+      "at": 1797488107338,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 4286,
+      "promptTokens": 146,
+      "outputTokens": 47,
+      "attempt": 1
+    },
+    {
+      "at": 1797488111624,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5657,
+      "promptTokens": 148,
+      "outputTokens": 60,
+      "attempt": 1
+    },
+    {
+      "at": 1797488117281,
+      "purpose": "route",
+      "model": "qwen3:4b via Ollama",
+      "ok": true,
+      "ms": 5902,
+      "promptTokens": 147,
       "outputTokens": 62,
       "attempt": 1
     },
     {
-      "at": 1796792499172,
+      "at": 1797488123183,
       "purpose": "route",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5499,
-      "promptTokens": 109,
-      "outputTokens": 52,
+      "ms": 5980,
+      "promptTokens": 150,
+      "outputTokens": 60,
       "attempt": 1
     },
     {
-      "at": 1796792504671,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 6143,
-      "promptTokens": 108,
-      "outputTokens": 57,
-      "attempt": 1
-    },
-    {
-      "at": 1796792510814,
-      "purpose": "route",
-      "model": "qwen3:4b via Ollama",
-      "ok": true,
-      "ms": 5927,
-      "promptTokens": 111,
-      "outputTokens": 57,
-      "attempt": 1
-    },
-    {
-      "at": 1796792516742,
+      "at": 1797488129164,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 12014,
+      "ms": 10583,
       "promptTokens": 323,
       "outputTokens": 112,
       "attempt": 1
     },
     {
-      "at": 1796792528756,
+      "at": 1797488139748,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 11939,
+      "ms": 11430,
       "promptTokens": 323,
-      "outputTokens": 112,
+      "outputTokens": 113,
       "attempt": 1
     },
     {
-      "at": 1796792540695,
+      "at": 1797488151178,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 13085,
+      "ms": 12567,
       "promptTokens": 378,
       "outputTokens": 121,
       "attempt": 1
     },
     {
-      "at": 1796792553780,
+      "at": 1797488163745,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 12887,
+      "ms": 14943,
       "promptTokens": 378,
       "outputTokens": 121,
       "attempt": 1
     },
     {
-      "at": 1796792566667,
+      "at": 1797488178689,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 13263,
+      "ms": 13593,
       "promptTokens": 288,
       "outputTokens": 123,
       "attempt": 1
     },
     {
-      "at": 1796792579930,
+      "at": 1797488192283,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 13260,
+      "ms": 14406,
       "promptTokens": 288,
       "outputTokens": 123,
       "attempt": 1
     },
     {
-      "at": 1796792593190,
+      "at": 1797488206689,
       "purpose": "summarise",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5830,
+      "ms": 5137,
       "promptTokens": 172,
       "outputTokens": 54,
       "attempt": 1
     },
     {
-      "at": 1796792599020,
+      "at": 1797488211826,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 4782,
+      "ms": 4534,
       "promptTokens": 169,
       "outputTokens": 44,
       "attempt": 1
     },
     {
-      "at": 1796792603802,
+      "at": 1797488216360,
       "purpose": "summarise",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 5538,
+      "ms": 5277,
       "promptTokens": 172,
       "outputTokens": 54,
       "attempt": 1
     },
     {
-      "at": 1796792609340,
+      "at": 1797488221637,
       "purpose": "actions",
       "model": "qwen3:4b via Ollama",
       "ok": true,
-      "ms": 4731,
+      "ms": 4368,
       "promptTokens": 169,
       "outputTokens": 44,
       "attempt": 1

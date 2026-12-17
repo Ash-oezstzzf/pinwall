@@ -10,6 +10,7 @@
     "e2e": "playwright test",
     "format": "prettier --write \"src/**/*.{ts,html,css}\" \"e2e/**/*.ts\"",
     "eval": "esbuild evals/run.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist-evals/run.mjs && node dist-evals/run.mjs",
+    "eval:rag": "esbuild evals/rag.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist-evals/rag.mjs && node dist-evals/rag.mjs",
     "eval:record": "esbuild evals/record-embeddings.ts --bundle --platform=node --format=esm --log-level=warning --outfile=dist-evals/record.mjs && node dist-evals/record.mjs"
   },
   "private": true,

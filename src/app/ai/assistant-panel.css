@@ -251,3 +251,57 @@ h4 {
   height: 10px;
   accent-color: var(--accent);
 }
+
+/* Ask about past retros. */
+.scope {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.45rem 0 0;
+  padding: 0;
+  border: 0;
+  font-size: 0.85rem;
+}
+.scope legend {
+  padding: 0;
+  margin-bottom: 0.15rem;
+  color: var(--ink-soft);
+}
+.ask .scope label {
+  display: flex;
+  gap: 0.45rem;
+  align-items: center;
+  margin: 0;
+  min-height: 24px;
+  font-weight: 400;
+  font-size: inherit;
+}
+.not-found strong {
+  color: var(--ink);
+}
+.sources {
+  display: grid;
+  gap: 0.35rem;
+}
+.source {
+  min-height: 24px;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.quote {
+  margin: 0.25rem 0 0.4rem;
+  padding: 0.4rem 0.6rem;
+  border-left: 4px solid var(--accent);
+  background: var(--paper);
+}
+.quote a {
+  color: var(--ink);
+  font-weight: 600;
+}

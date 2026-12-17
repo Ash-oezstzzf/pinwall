@@ -154,7 +154,7 @@ export const BOARDS: EvalBoard[] = [
   },
 ];
 
-export type Route = 'group' | 'summarise' | 'actions' | 'none';
+export type Route = 'group' | 'summarise' | 'actions' | 'history' | 'none';
 
 /** Requests typed into the assistant, with the helper a person would expect. */
 export const ROUTE_CASES: [string, Route][] = [
@@ -167,7 +167,11 @@ export const ROUTE_CASES: [string, Route][] = [
   ['What should we do next sprint to fix things?', 'actions'],
   ['Suggest action items', 'actions'],
   ['Turn the problems into next steps', 'actions'],
+  ['What caused our flaky tests and how did we fix them?', 'history'],
+  ['Have we complained about slow code reviews in earlier retros?', 'history'],
+  ['What did we decide about Friday deploys in past sprints?', 'history'],
   ['Delete all the notes in To improve', 'none'],
+  ['Delete our old retro boards', 'none'],
   ["What's the weather in Porto?", 'none'],
   ['Write me a poem about cats', 'none'],
   ['Change Ravi’s note to say something nicer', 'none'],

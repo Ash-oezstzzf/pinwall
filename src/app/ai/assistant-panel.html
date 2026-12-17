@@ -43,6 +43,51 @@
     </button>
   </div>
 
+  <form class="ask history" (submit)="askPast($event)">
+    <label for="history-question">Ask about past retros</label>
+    <div class="ask-row">
+      <input
+        id="history-question"
+        name="question"
+        class="input"
+        maxlength="500"
+        autocomplete="off"
+        placeholder="What caused our flaky tests?"
+      />
+      <button type="submit" class="btn small primary" [disabled]="state().status === 'working'">
+        Search
+      </button>
+    </div>
+    <fieldset class="scope">
+      <legend>Search in</legend>
+      <label>
+        <input
+          type="radio"
+          name="scope"
+          value="device"
+          [checked]="scope() === 'device'"
+          (change)="setScope('device')"
+        />
+        @if (otherBoards().length) {
+          This board and {{ otherBoards().length }} other
+          {{ otherBoards().length === 1 ? 'board' : 'boards' }} on this device
+        } @else {
+          This board (no other boards on this device yet)
+        }
+      </label>
+      <label>
+        <input
+          type="radio"
+          name="scope"
+          value="sample"
+          [checked]="scope() === 'sample'"
+          (change)="setScope('sample')"
+        />
+        Sample history: 12 retros of a made-up team
+      </label>
+    </fieldset>
+  </form>
+
   <form class="ask" (submit)="ask($event)">
     <label for="assistant-request">Or ask in your own words</label>
     <div class="ask-row">
@@ -129,6 +174,57 @@
                   <p>{{ r.kind === 'none' ? r.reason : '' }}</p>
                   <button type="button" class="btn small" (click)="discard()">OK</button>
                 </div>
+              }
+              @case ('history') {
+                @if (r.kind === 'history') {
+                  @let a = r.answer;
+                  <h3>Answer</h3>
+                  @if (!a.foundInNotes) {
+                    <p class="not-found"><strong>Not in the notes.</strong></p>
+                  }
+                  <p class="answer">{{ a.answer }}</p>
+                  @if (a.sources.length) {
+                    <h4>Sources</h4>
+                    <ol class="sources">
+                      @for (src of a.sources; track src.key) {
+                        <li>
+                          <button
+                            type="button"
+                            class="source"
+                            [attr.aria-expanded]="openSource() === src.key"
+                            (click)="showSource(src)"
+                          >
+                            {{ src.boardTitle }} · {{ src.column }}
+                          </button>
+                          @if (openSource() === src.key) {
+                            <blockquote class="quote">
+                              <p>{{ src.text }}</p>
+                              @if (src.boardId && src.boardId === currentBoardId()) {
+                                <p class="muted">Highlighted on this board.</p>
+                              } @else if (src.boardId && boardKey(src); as key) {
+                                <a [routerLink]="['/b', src.boardId]" [fragment]="key"
+                                  >Open {{ src.boardTitle }}</a
+                                >
+                              }
+                            </blockquote>
+                          }
+                        </li>
+                      }
+                    </ol>
+                  }
+                  <p class="muted mono">
+                    Searched {{ a.searched }} notes {{ methodText(a.method) }}; the best
+                    {{ a.retrieved }} went to the model{{
+                      a.embedded ? ', ' + a.embedded + ' newly embedded' : ''
+                    }}.
+                  </p>
+                  @if (searchNote()) {
+                    <p class="flagged">{{ searchNote() }}</p>
+                  }
+                  <div class="actions">
+                    <button type="button" class="btn small" (click)="discard()">Close</button>
+                  </div>
+                }
               }
               @case ('groups') {
                 @if (r.kind === 'groups') {

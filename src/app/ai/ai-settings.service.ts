@@ -3,6 +3,8 @@ import { BrowserModelClient } from './browser-client';
 import { BROWSER_MODELS, DEFAULT_BROWSER_MODEL } from './browser-models';
 import { DemoClient } from './demo-client';
 import { ModelClient, OllamaClient, OllamaConfig } from './model-client';
+import { EMBED_MODEL } from './history';
+import { Embedder, IdbVectorCache, MemoryVectorCache, VectorCache } from './retrieval';
 import { CallLogEntry, Runner } from './runner';
 
 export type AiMode = 'demo' | 'browser' | 'ollama';
@@ -43,6 +45,24 @@ export class AiSettingsService {
     if (s.mode === 'browser') return new BrowserModelClient(s.browserModel);
     return new DemoClient();
   });
+
+  /**
+   * Embeddings for "Ask about past retros", only with Ollama (nomic-embed-text). The demo and
+   * in-browser modes search by keywords instead.
+   */
+  readonly embedder = computed<Embedder | null>(() => {
+    const s = this.settings();
+    if (s.mode !== 'ollama') return null;
+    const client = new OllamaClient(s);
+    return {
+      model: EMBED_MODEL,
+      embed: (texts, signal) => client.embed(EMBED_MODEL, texts, signal),
+    };
+  });
+
+  /** Embeddings already made on this device, so each note is embedded once. */
+  readonly vectorCache: VectorCache =
+    typeof indexedDB === 'undefined' ? new MemoryVectorCache() : new IdbVectorCache();
 
   readonly runner = computed(
     () => new Runner(this.client(), (entry) => this.log.update((l) => [entry, ...l].slice(0, 50))),

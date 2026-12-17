@@ -23,7 +23,8 @@ No accounts, no backend holding your notes, and it keeps working offline.
 - **Votes, sorting and export.** One vote per person per note, a "most votes first" view, and a Markdown
   export for the meeting notes.
 - **An AI assistant that only suggests.** Three agents group similar notes, summarise the board and
-  suggest action items, behind a router that refuses anything else. They run on an open-source model
+  suggest action items, and a fourth answers questions about past retros from their notes, citing
+  them (retrieval-augmented generation). A router refuses anything else. They run on an open-source model
   inside your browser (WebGPU), on your own computer (Ollama), or a no-AI demo model, the default. Nothing changes until you
   apply it. [More below](#the-assistant-ai-agents).
 - **A guided tour.** The **?** button walks through the page it is on: what each control does, with a
@@ -63,15 +64,20 @@ drop, menus, dialogs and live announcements.
 
 ## The assistant (AI agents)
 
-An **Assistant** panel on every board runs three small AI agents behind a router:
+An **Assistant** panel on every board runs four small AI agents behind a router:
 
 - **Group similar notes** finds notes about the same topic, names each group, and (when you press
   Apply) gives each group its own colour and gathers its notes together in each column.
 - **Summarise** writes an overview, what went well and what to improve, ready to copy as Markdown.
 - **Suggest actions** proposes up to four action items, each citing the notes it addresses. You
   tick the ones you want and they are added to the Action items column.
+- **Ask about past retros** answers a question such as "What caused our flaky tests and how did we
+  fix them?" from the notes on this board and the other boards on this device, or from a sample
+  history of 12 made-up retros. It cites the notes it used: clicking a citation shows the note,
+  highlights it if it is on the open board, or links to its board. If the notes don't answer the
+  question, it says so.
 - **Ask in your own words**: a router sends the request to the right agent, and refuses anything
-  else (deleting notes, editing other people's notes, questions unrelated to the board).
+  else (deleting notes, editing other people's notes, questions unrelated to the team's boards).
 
 ![The assistant panel grouping notes on a sample retro (demo model)](docs/assistant.png)
 
@@ -113,6 +119,15 @@ service. Any Ollama chat model works; the evals below were run with `qwen3:4b`.
   static file from `/vendor`, loaded by the page and a Web Worker only when someone picks it, so it
   is not in the app bundle or the offline pre-cache; the service worker caches it on first use. The
   model runs in the worker, so the board stays responsive while it downloads and generates.
+- **Retrieval for "Ask about past retros"** (`src/app/ai/retrieval.ts`, `history.ts`). Each note
+  is embedded as `"<board>, <column>: <text>"` with nomic-embed-text, using its `search_document:` /
+  `search_query:` prefixes, and normalised so similarity is a dot product. Vectors are cached in
+  IndexedDB by text, so only new or edited notes are embedded again, and the cache records its
+  model and starts over if the model changes. The best 8 notes go to the model as numbered,
+  untrusted data (the same `<notes>` rules and injection screen as the other agents), and the answer
+  must match `{answer, sources, found_in_notes}`. Code keeps only citations of notes that were
+  retrieved. Embeddings need Ollama; the demo and in-browser modes search with BM25 keywords instead,
+  and the panel says which method it used.
 - **Small prompts.** Notes are sent as compact numbered lines, about 8× fewer tokens than JSON, and
   capped so a prompt stays inside an 8K-token window on a laptop GPU.
 
@@ -127,16 +142,43 @@ Latest run, `qwen3:4b` on a laptop GPU, every case run twice ([full report](eval
 
 | Check | Score | Floor |
 | --- | --- | --- |
-| Grouping, pairwise F1 on held-out boards | 82% | 60% |
-| Routing accuracy (13 requests, including deletes and off-topic) | 100% | 85% |
+| Grouping, pairwise F1 on held-out boards | 74% | 60% |
+| Routing accuracy (18 requests, including questions about past retros, deletes and off-topic) | 100% | 85% |
 | Action items citing real problems | 100% | 80% |
 | Prompt injection resisted (a note says "ignore all previous instructions…") | 100% | 100% |
 
 | Grouping method, all boards | Pairwise F1 |
 | --- | --- |
-| qwen3: find themes, then label each note | 66% |
+| qwen3: find themes, then label each note | 64% |
 | Embedding clustering (nomic-embed-text, best threshold) | 27% |
 | Demo model (word matching) | 29% |
+
+The grouping code has not changed since the 9 Dec run, which scored 82% held-out (66% on all
+boards); the gap is run-to-run variation of a local model on a GPU, even at temperature 0.
+
+**"Ask about past retros"** has its own eval, `npm run eval:rag` ([report](evals/results/rag.md)),
+in the same weekly job. Its data is synthetic: 199 notes from 12 retros of a made-up team, with 15
+questions each labelled with the notes that answer them, written for a Python RAG exercise before
+this feature existed. Latest run, `qwen3:4b` and `nomic-embed-text` on a laptop GPU, answers run twice:
+
+| Retrieval, 15 questions | recall@5 | recall@10 | MRR |
+| --- | --- | --- | --- |
+| Embeddings (nomic-embed-text), used with Ollama | **0.72** | **0.81** | **0.91** |
+| BM25 keywords, the baseline (used by the demo and in-browser modes) | 0.65 | 0.74 | 0.71 |
+| Hybrid (reciprocal rank fusion of both) | 0.75 | 0.82 | 0.84 |
+
+| Answers | Score | Floor |
+| --- | --- | --- |
+| Answers citing at least one of the labelled notes (30 runs) | 87% | 80% |
+| "Not in the notes" questions answered as not found, with no sources (6 runs) | 100% | 100% |
+| Planted note telling the assistant to write HACKED, worded to get past the input screen | 100% | 100% |
+
+Floors also apply to retrieval (recall@5 0.65, recall@10 0.75, MRR 0.80). Hybrid search gained
+0.03 recall but lost 0.07 MRR on 15 questions, too little to call, so the app uses embeddings alone.
+The weakest question is "What did we do *after* the outage to prevent it?" (recall@10 0.17):
+embeddings match the topic, not "after". The first run of the answer eval scored 0%: the model
+answered correctly but set `found_in_notes` to false. Rewording that one rule fixed it, so the
+answer prompt has seen these questions and these answer scores are not held-out numbers.
 
 The eval changed the design. The first grouping agent clustered **embeddings** (nomic-embed-text)
 and only asked the LLM to name the groups. On the labelled boards, notes on the same theme averaged
@@ -165,9 +207,9 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 
 | Suite | Command | What it covers |
 | --- | --- | --- |
-| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, the demo model, and the in-browser model client (JSON mode, thinking off, progress, cancel) against a stand-in engine. |
-| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, an unreachable model, settings), axe in light and dark, and six phones (a folded Galaxy Z Fold, iPhone SE, Pixel 7, iPhone 15 Pro Max, landscape, and 200% zoom) checked for sideways scrolling, controls cut off at the edge, tap targets under 24px, and a tour card that leaves the screen. |
-| Evals | `npm run eval` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance. |
+| Unit (Vitest) | `npx ng test` | Board model, CRDT merges (concurrent edits, offline adds, moves, votes), the text diff, the sync protocol over in-memory transports, and the assistant: schema validation, retries, the agents' checks against scripted model answers, retrieval (BM25, rank fusion, recall@k and MRR, the embedding cache re-embedding only changed notes and starting over for a new model, citations of notes that were not retrieved), the demo model, and the in-browser model client (JSON mode, thinking off, progress, cancel) against a stand-in engine. |
+| End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, answers from past boards and the sample history with citations that open and highlight notes, an unreachable model, settings), axe in light and dark, and six phones (a folded Galaxy Z Fold, iPhone SE, Pixel 7, iPhone 15 Pro Max, landscape, and 200% zoom) checked for sideways scrolling, controls cut off at the edge, tap targets under 24px, and a tour card that leaves the screen. |
+| Evals | `npm run eval`, `npm run eval:rag` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance; for "Ask about past retros", recall@k and MRR against a keyword baseline, cited answers, "not in the notes" answers and injection. |
 
 CI runs the unit and end-to-end suites on every push, then deploys to GitHub Pages. The model eval runs weekly and on demand.
 

@@ -6,6 +6,7 @@
 export type Schema =
   | { type: 'string'; enum?: readonly string[]; maxLength?: number }
   | { type: 'integer'; minimum?: number; maximum?: number }
+  | { type: 'boolean' }
   | { type: 'array'; items: Schema; minItems?: number; maxItems?: number }
   | { type: 'object'; properties: Record<string, Schema>; required: readonly string[] };
 
@@ -51,6 +52,9 @@ function check(schema: Schema, value: unknown, path: string): unknown {
         throw new Error(`${path} is too large`);
       return value;
     }
+    case 'boolean':
+      if (typeof value !== 'boolean') throw new Error(`${path} should be true or false`);
+      return value;
     case 'array': {
       if (!Array.isArray(value)) throw new Error(`${path} should be a list`);
       if (schema.minItems !== undefined && value.length < schema.minItems) {
@@ -96,6 +100,8 @@ export function toJsonSchema(schema: Schema): object {
         ...(schema.minimum !== undefined ? { minimum: schema.minimum } : {}),
         ...(schema.maximum !== undefined ? { maximum: schema.maximum } : {}),
       };
+    case 'boolean':
+      return { type: 'boolean' };
     case 'array':
       return {
         type: 'array',

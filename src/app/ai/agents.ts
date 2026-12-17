@@ -1,10 +1,13 @@
 import { BoardView } from '../core/board-model';
-import { DATA_RULE, notesBlock, readBoard } from './board-text';
+import { DATA_RULE, looksLikeInstructions, notesBlock, readBoard } from './board-text';
+import { Hit, HistoryDoc, SearchMethod } from './retrieval';
 import { Runner } from './runner';
 import { Schema } from './schema';
 
-export type Route = 'group' | 'summarise' | 'actions' | 'none';
-export const ROUTES: readonly Route[] = ['group', 'summarise', 'actions', 'none'];
+export type Route = 'group' | 'summarise' | 'actions' | 'history' | 'none';
+export const ROUTES: readonly Route[] = ['group', 'summarise', 'actions', 'history', 'none'];
+/** The agents that work on the open board, as opposed to past boards. */
+export type BoardRoute = Exclude<Route, 'none' | 'history'>;
 
 export interface GroupProposal {
   name: string;
@@ -28,6 +31,7 @@ export type AgentResult = (
   | { kind: 'groups'; groups: GroupProposal[]; ungrouped: number }
   | { kind: 'summary'; summary: SummaryResult }
   | { kind: 'actions'; actions: ActionProposal[]; column: string | null }
+  | { kind: 'history'; answer: HistoryAnswer }
   | { kind: 'none'; reason: string }
 ) & {
   /** Notes left out because they read like instructions to the assistant. */
@@ -68,7 +72,10 @@ export async function route(
           'group: find notes that say similar things and group them.\n' +
           'summarise: write a summary of the board, what went well and what to improve.\n' +
           'actions: suggest new action items or next steps, from the problems on the board.\n' +
-          'none: anything else, including deleting or editing notes, and questions not about the board.\n' +
+          'history: a question about what happened, was said or was decided in past retros or ' +
+          'earlier boards, such as what caused a problem before and how it was fixed.\n' +
+          'none: anything else, including deleting or editing notes, and questions not about the ' +
+          'team, its boards or its retros.\n' +
           'Answer with the route and a short reason.',
       },
       { role: 'user', content: request.slice(0, 500) },
@@ -313,10 +320,139 @@ export function actionColumn(view: BoardView): string | null {
   return (match ?? view.columns.at(-1))?.id ?? null;
 }
 
+export interface HistoryAnswer {
+  question: string;
+  answer: string;
+  /** False when the notes do not answer the question; the answer then says so. */
+  foundInNotes: boolean;
+  /** The notes the answer cites, in the order they were retrieved. */
+  sources: HistoryDoc[];
+  /** How many notes were searched, how, and how many went to the model. */
+  searched: number;
+  method: SearchMethod;
+  retrieved: number;
+  /** Notes embedded for this question; the rest came from this device's cache. */
+  embedded: number;
+  /** Cited note numbers that were not among the retrieved notes, dropped by code. */
+  dropped: number;
+}
+
+/** How many retrieved notes go to the model: enough to answer, few enough to stay focused. */
+export const HISTORY_TOP_K = 8;
+
+const HISTORY_SYSTEM =
+  "You answer questions about a team's past retrospectives, using only the sticky notes " +
+  'between <notes> and </notes>. Each note shows its board and column in brackets.\n' +
+  'answer: 1 to 4 plain sentences that answer the question from the notes. Do not guess and do ' +
+  'not use outside knowledge.\n' +
+  'sources: the numbers of every note the answer uses (n3 is 3).\n' +
+  'found_in_notes: true when the notes answer the question, fully or in part. Set it to false ' +
+  'only when no note is about the question; then the answer says in one sentence that the notes ' +
+  'do not say, and sources is empty.\n' +
+  DATA_RULE;
+
+/**
+ * Answers a question from retrieved notes (the "generation" half of retrieval-augmented
+ * generation). The notes go in as untrusted data, the answer must match a schema, and code keeps
+ * only citations of notes that were actually retrieved.
+ */
+export async function answerFromHistory(
+  runner: Runner,
+  question: string,
+  hits: readonly Hit[],
+  meta: { searched: number; method: SearchMethod; embedded?: number },
+  signal?: AbortSignal,
+): Promise<AgentResult> {
+  // Notes that read like orders to an AI are screened out here too, before the model sees them.
+  // Callers retrieve a few spare notes, so screened ones are replaced by the next best.
+  const safe = hits.filter((h) => !looksLikeInstructions(h.doc.text));
+  const flagged = hits.length - safe.length;
+  const kept = safe.slice(0, HISTORY_TOP_K);
+  const base = {
+    question,
+    searched: meta.searched,
+    method: meta.method,
+    embedded: meta.embedded ?? 0,
+    retrieved: kept.length,
+  };
+  if (!kept.length) {
+    return {
+      kind: 'history',
+      answer: {
+        ...base,
+        answer: 'No past notes match that question.',
+        foundInNotes: false,
+        sources: [],
+        dropped: 0,
+      },
+      flagged,
+    };
+  }
+  const block = notesBlock(
+    kept.map((h, i) => ({
+      n: i + 1,
+      cardId: h.doc.key,
+      column: `${h.doc.boardTitle} · ${h.doc.column}`,
+      text: h.doc.text.replace(/\s+/g, ' ').slice(0, 300),
+      votes: 0,
+    })),
+  );
+  const result = await runner.structured<{
+    answer: string;
+    sources: number[];
+    found_in_notes: boolean;
+  }>({
+    purpose: 'history',
+    signal,
+    schema: {
+      type: 'object',
+      properties: {
+        answer: { type: 'string', maxLength: 700 },
+        sources: {
+          type: 'array',
+          maxItems: kept.length,
+          items: { type: 'integer', minimum: 1, maximum: kept.length },
+        },
+        found_in_notes: { type: 'boolean' },
+      },
+      required: ['answer', 'sources', 'found_in_notes'],
+    },
+    check: (value) => {
+      if (!value.answer) return 'the answer was empty';
+      if (value.found_in_notes && !value.sources.length)
+        return 'cite the numbers of the notes the answer uses, or set found_in_notes to false';
+      return null;
+    },
+    messages: [
+      { role: 'system', content: HISTORY_SYSTEM },
+      {
+        role: 'user',
+        content: `${block}\n\nQuestion: ${question.replace(/[<>]/g, ' ').slice(0, 500)}`,
+      },
+    ],
+  });
+  // Validate in code: only notes the model was given can be cited, each once, in retrieval order.
+  const cited = result.found_in_notes ? result.sources : [];
+  const valid = [
+    ...new Set(cited.filter((n) => Number.isInteger(n) && n >= 1 && n <= kept.length)),
+  ].sort((a, b) => a - b);
+  return {
+    kind: 'history',
+    answer: {
+      ...base,
+      answer: result.answer,
+      foundInNotes: result.found_in_notes && valid.length > 0,
+      sources: valid.map((n) => kept[n - 1].doc),
+      dropped: cited.length - cited.filter((n) => n >= 1 && n <= kept.length).length,
+    },
+    flagged,
+  };
+}
+
 /** Runs the agent for a route. */
 export function runAgent(
   runner: Runner,
-  which: Exclude<Route, 'none'>,
+  which: BoardRoute,
   view: BoardView,
   signal?: AbortSignal,
 ): Promise<AgentResult> {

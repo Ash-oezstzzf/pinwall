@@ -41,6 +41,7 @@ function tiltOf(id: string): number {
   styleUrl: './note-card.css',
   host: {
     '[style.--tilt.deg]': 'tilt()',
+    '[class.spotlight]': 'ctx.spotlight() === card().id',
   },
 })
 export class NoteCard implements AfterViewInit, OnDestroy {

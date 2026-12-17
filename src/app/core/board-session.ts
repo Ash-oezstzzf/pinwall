@@ -2,7 +2,7 @@ import { Signal, computed, signal } from '@angular/core';
 import { IndexeddbPersistence } from 'y-indexeddb';
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
-import { BoardModel, LOCAL, SortMode, TemplateId, seedSample } from './board-model';
+import { BoardModel, BoardView, LOCAL, SortMode, TemplateId, seedSample } from './board-model';
 import { Profile } from './profile.service';
 import { P2pStatus, openP2pTransport } from './sync/p2p-transport';
 import { PeerSync } from './sync/peer-sync';
@@ -62,6 +62,23 @@ export async function createBoard(
   await new Promise((resolve) => setTimeout(resolve, 50));
   await persistence.destroy();
   doc.destroy();
+}
+
+/**
+ * Reads this device's stored copy of a board without connecting to anyone, for searching past
+ * boards. Returns null if nothing is stored. Notes hidden by reveal mode stay hidden.
+ */
+export async function readStoredBoard(id: string, viewerId: string): Promise<BoardView | null> {
+  const doc = new Y.Doc();
+  const persistence = new IndexeddbPersistence(dbName(id), doc);
+  try {
+    await persistence.whenSynced;
+    const model = new BoardModel(doc);
+    return model.isEmpty ? null : model.view(viewerId);
+  } finally {
+    await persistence.destroy();
+    doc.destroy();
+  }
 }
 
 /** Deletes this device's copy of a board. Other people's copies are not affected. */

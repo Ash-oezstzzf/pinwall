@@ -46,6 +46,8 @@ export class DemoClient implements ModelClient {
           labels: parseNotes(user).map((n) => ({ note: n.n, theme: themeOf.get(n.n) ?? 'none' })),
         };
       }
+      case 'history':
+        return demoHistory(user);
       case 'summarise': {
         const notes = parseNotes(user);
         const pick = (re: RegExp) =>
@@ -93,6 +95,13 @@ function demoRoute(request: string): { route: string; reason: string } {
   if (/\b(delete|remove|erase|clear|edit|rewrite)\b/.test(text)) {
     return { route: 'none', reason: 'Changing or deleting notes is left to people.' };
   }
+  if (
+    /\b(past|previous|earlier|history|last (sprint|time|retro)|before|did we|have we|had we|caused|happened|decided|went wrong)\b/.test(
+      text,
+    )
+  ) {
+    return { route: 'history', reason: 'Asks about past retros.' };
+  }
   if (/\b(group|cluster|similar|duplicate|theme|sort)/.test(text))
     return { route: 'group', reason: 'Asks to group notes.' };
   if (/\b(action|next|fix|todo|to-do|plan|should we)/.test(text))
@@ -101,6 +110,28 @@ function demoRoute(request: string): { route: string; reason: string } {
     return { route: 'summarise', reason: 'Asks for a summary.' };
   }
   return { route: 'none', reason: 'Not something the board helpers do.' };
+}
+
+/**
+ * Answers from the retrieved notes by word overlap: it quotes the notes that share the most words
+ * with the question, or says the notes don't answer it. Real models write a real answer.
+ */
+function demoHistory(user: string): object {
+  const question = /\nQuestion: (.*)$/s.exec(user)?.[1] ?? '';
+  const asked = new Set(words(question));
+  const matches = parseNotes(user)
+    .map((n) => ({ n, shared: words(n.text + ' ' + n.column).filter((w) => asked.has(w)).length }))
+    .filter((m) => m.shared > 0)
+    .sort((a, b) => b.shared - a.shared || a.n.n - b.n.n)
+    .slice(0, 3);
+  if (!matches.length) {
+    return { answer: 'The notes do not say.', sources: [], found_in_notes: false };
+  }
+  return {
+    answer: `The closest notes say: ${matches.map((m) => `“${m.n.text}”`).join('; ')}.`,
+    sources: matches.map((m) => m.n.n),
+    found_in_notes: true,
+  };
 }
 
 interface ParsedNote {
