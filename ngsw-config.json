@@ -12,7 +12,10 @@
           "/manifest.webmanifest",
           "/theme-init.js",
           "/*.css",
-          "/*.js"
+          "/*.js",
+          "!/ngsw-worker.js",
+          "!/safety-worker.js",
+          "!/worker-basic.min.js"
         ]
       }
     },

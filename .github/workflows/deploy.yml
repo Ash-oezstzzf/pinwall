@@ -46,6 +46,10 @@ jobs:
         run: npx ng build --base-href /pinwall/
       - name: Link previews and 404.html for board links (GitHub Pages answers unknown paths with it)
         run: node scripts/static-pages.mjs dist/pinwall/browser static-pages.json
+      - name: Record the final file hashes for offline mode (the step above changes index.html)
+        run: |
+          npx ngsw-config dist/pinwall/browser ngsw-config.json /pinwall/
+          node scripts/check-offline.mjs dist/pinwall/browser /pinwall/
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         if: github.event_name != 'pull_request'
         with:
