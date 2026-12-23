@@ -30,6 +30,13 @@ export const LIMITS = {
   timerMs: 60 * 60_000,
 } as const;
 
+/**
+ * The most of a note's text that is ever shown or sent to the assistant. A note can merge past
+ * LIMITS.text when two people type at once; anything longer than this came from a peer that
+ * ignored the limit.
+ */
+export const MAX_SHOWN_TEXT = LIMITS.text * 2;
+
 /** Transaction origin for edits made in this tab; the undo manager tracks only these. */
 export const LOCAL = Symbol('local-edit');
 
@@ -401,7 +408,7 @@ export class BoardModel {
       columnId,
       pos: num(card.get('pos')),
       color: NOTE_COLORS.includes(color as NoteColor) ? (color as NoteColor) : 'sun',
-      text: concealed ? '' : text.toString().slice(0, LIMITS.text * 2),
+      text: concealed ? '' : text.toString().slice(0, MAX_SHOWN_TEXT),
       author: concealed ? '' : str(card.get('author'), 40),
       createdAt: num(card.get('createdAt')),
       votes: votes instanceof Y.Map ? votes.size : 0,

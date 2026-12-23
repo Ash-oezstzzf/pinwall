@@ -13,7 +13,14 @@ import {
   viewChild,
 } from '@angular/core';
 import * as Y from 'yjs';
-import { CardView, LIMITS, LOCAL, NOTE_COLORS, NoteColor } from '../core/board-model';
+import {
+  CardView,
+  LIMITS,
+  LOCAL,
+  MAX_SHOWN_TEXT,
+  NOTE_COLORS,
+  NoteColor,
+} from '../core/board-model';
 import { DeltaOp, diffText, transformIndex } from '../core/text-diff';
 import { BoardContext } from './board-context';
 
@@ -89,7 +96,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
       const concealed = this.concealed();
       const el = this.textarea().nativeElement;
       if (!this.ytext) return;
-      el.value = concealed ? '' : this.ytext.toString();
+      el.value = concealed ? '' : shown(this.ytext);
     });
   }
 
@@ -98,7 +105,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
     const ytext = this.ctx.session()?.model.textOf(this.card().id) ?? null;
     if (!ytext) return;
     this.ytext = ytext;
-    this.textarea().nativeElement.value = this.card().concealed ? '' : ytext.toString();
+    this.textarea().nativeElement.value = this.card().concealed ? '' : shown(ytext);
     ytext.observe(this.observer);
   }
 
@@ -161,7 +168,7 @@ export class NoteCard implements AfterViewInit, OnDestroy {
   private applyRemote(event: Y.YTextEvent): void {
     if (event.transaction.origin === LOCAL || this.card().concealed) return;
     const el = this.textarea().nativeElement;
-    const next = event.target.toString();
+    const next = shown(event.target);
     if (el.value === next) return;
     const focused = document.activeElement === el;
     const delta = event.delta as DeltaOp[];
@@ -171,3 +178,5 @@ export class NoteCard implements AfterViewInit, OnDestroy {
     if (focused) el.setSelectionRange(start, end);
   }
 }
+
+const shown = (text: Y.Text): string => text.toString().slice(0, MAX_SHOWN_TEXT);

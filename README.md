@@ -201,7 +201,8 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 - A strict Content-Security-Policy: no inline scripts. Connections go only to this site, `wss:` relays, `http://localhost` (for a model you run yourself), and Hugging Face and GitHub's raw file host, which serve the in-browser model's weights and compiled WebGPU code when you choose it. `'wasm-unsafe-eval'` lets that WebAssembly run; it does not allow JavaScript `eval`.
 - No analytics, no cookies, no accounts. Your display name is random until you change it, and it is stored only in your browser.
 - Peer-to-peer sync can be turned off per browser (Share → "Sync with other devices"); the board then syncs only between tabs.
-- Limits on notes, columns, text length and message size keep a misbehaving peer from flooding a board.
+- Limits on notes, columns, text length and message size keep a misbehaving peer from flooding a board, and data from other peers is checked (types, ids, sizes) before it is shown or reaches the assistant.
+- Anyone with a board's full link can open and edit it: that is how sharing works without accounts. [SECURITY.md](SECURITY.md) explains the link, the encryption and what they do not protect; [docs/security/owasp-top10.md](docs/security/owasp-top10.md) maps the OWASP Top 10 and the LLM Top 10 to the code, tests and CI jobs, with the accepted risks of hosting on GitHub Pages.
 
 ## Testing
 
@@ -211,7 +212,7 @@ code builds the groups. [evals/README.md](evals/README.md) has every step and it
 | End to end (Playwright) | `npx ng build && npx playwright test` | Creating boards, two tabs syncing live, drag and drop, keyboard moves, undo, persistence after reload, export, error pages, the assistant (grouping, actions, summary, routing and refusals, answers from past boards and the sample history with citations that open and highlight notes, an unreachable model, settings), axe in light and dark, and six phones (a folded Galaxy Z Fold, iPhone SE, Pixel 7, iPhone 15 Pro Max, landscape, and 200% zoom) checked for sideways scrolling, controls cut off at the edge, tap targets under 24px, and a tour card that leaves the screen. |
 | Evals | `npm run eval`, `npm run eval:rag` | The agents against a real model (Ollama, qwen3:4b): grouping quality against two baselines, routing accuracy, action items citing real problems, and prompt-injection resistance; for "Ask about past retros", recall@k and MRR against a keyword baseline, cited answers, "not in the notes" answers and injection. |
 
-CI runs the unit and end-to-end suites on every push, then deploys to GitHub Pages. The model eval runs weekly and on demand.
+CI runs the unit and end-to-end suites, an `npm audit` gate and a gitleaks secret scan on every push, then deploys to GitHub Pages. CodeQL scans the code on every push and weekly. The model eval runs weekly and on demand.
 
 ## Run it locally
 
