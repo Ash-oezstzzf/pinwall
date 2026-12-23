@@ -25,3 +25,11 @@ export function isBoardId(value: string | null | undefined): value is string {
 export function isBoardKey(value: string | null | undefined): value is string {
   return !!value && value.length === BOARD_KEY_LENGTH && BASE58.test(value);
 }
+
+/**
+ * Column, note and presence ids are short base58 strings this app makes with randomId. Anything
+ * else in those places came from a peer that does not run this code, and is skipped.
+ */
+export function isItemId(value: unknown): value is string {
+  return typeof value === 'string' && value.length <= 16 && BASE58.test(value);
+}

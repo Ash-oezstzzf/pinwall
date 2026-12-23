@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { randomId } from './ids';
+import { isItemId, randomId } from './ids';
 import { byPosition, positionAt } from './order';
 
 /**
@@ -11,7 +11,10 @@ import { byPosition, positionAt } from './order';
  *   cards    Y.Map   id -> Y.Map { column, pos, color, text: Y.Text, author, authorId, createdAt, votes: Y.Map }
  *
  * Fields are last-writer-wins except card text, which merges character by character.
- * Everything read from the doc is checked, because it may come from another peer.
+ * Everything read from the doc is checked, because it may come from another peer: wrong types and
+ * ids not made by randomId are skipped, text is clipped, and a board shows at most LIMITS.columns
+ * columns and LIMITS.cards notes, so a peer that floods the doc cannot flood the screen or the
+ * assistant.
  */
 
 export const NOTE_COLORS = ['sun', 'rose', 'sky', 'mint', 'tangerine', 'lilac'] as const;
@@ -308,16 +311,16 @@ export class BoardModel {
   view(voterId: string, sort: SortMode = 'manual'): BoardView {
     const columns = this.sortedColumns();
     const byColumn = new Map<string, CardView[]>(columns.map((c) => [c.id, []]));
-    let cardCount = 0;
     const hidden = this.isHidden();
+    let shown: CardView[] = [];
     for (const [id, card] of this.cards) {
       const view = this.cardView(id, card, voterId, hidden);
-      const list = view && byColumn.get(view.columnId);
-      if (view && list) {
-        list.push(view);
-        cardCount++;
-      }
+      if (view && byColumn.has(view.columnId)) shown.push(view);
     }
+    // Over the limit only if a peer wrote past it; every peer keeps the same, oldest notes.
+    if (shown.length > LIMITS.cards) shown = shown.sort(byAge).slice(0, LIMITS.cards);
+    for (const view of shown) byColumn.get(view.columnId)!.push(view);
+    const cardCount = shown.length;
     const order =
       sort === 'votes'
         ? (a: CardView, b: CardView) => b.votes - a.votes || byPosition(a, b)
@@ -365,14 +368,14 @@ export class BoardModel {
   private sortedColumns(): Omit<ColumnView, 'cards'>[] {
     const list: Omit<ColumnView, 'cards'>[] = [];
     for (const [id, column] of this.columns) {
-      if (!isMap(column)) continue;
+      if (!isItemId(id) || !isMap(column)) continue;
       list.push({
         id,
         title: str(column.get('title'), LIMITS.columnTitle, 'Column'),
         pos: num(column.get('pos')),
       });
     }
-    return list.sort(byPosition);
+    return list.sort(byPosition).slice(0, LIMITS.columns);
   }
 
   private cardsIn(columnId: string): CardView[] {
@@ -385,7 +388,7 @@ export class BoardModel {
   }
 
   private cardView(id: string, card: unknown, voterId: string, hidden = false): CardView | null {
-    if (!isMap(card)) return null;
+    if (!isItemId(id) || !isMap(card)) return null;
     const columnId = card.get('column');
     const text = card.get('text');
     if (typeof columnId !== 'string' || !(text instanceof Y.Text)) return null;
@@ -408,6 +411,9 @@ export class BoardModel {
     };
   }
 }
+
+const byAge = (a: CardView, b: CardView): number =>
+  a.createdAt - b.createdAt || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
 
 function clean(value: string, max: number): string {
   return value.replace(/\s+/g, ' ').trim().slice(0, max);

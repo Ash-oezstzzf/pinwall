@@ -1,0 +1,12 @@
+# Secret scanning with gitleaks (MIT), run in CI by the "secrets" job in .github/workflows/deploy.yml.
+# Starts from gitleaks' default rules. Pinwall has no server and no API keys; the only key-like
+# values are random board keys made up inside tests, allowed below by path.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Test fixtures: throwaway board ids and keys generated for tests, never real secrets"
+paths = [
+  '''^e2e/''',
+  '''^src/.*\.spec\.ts$''',
+]

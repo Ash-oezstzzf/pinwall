@@ -3,6 +3,7 @@ import { IndexeddbPersistence } from 'y-indexeddb';
 import { Awareness } from 'y-protocols/awareness';
 import * as Y from 'yjs';
 import { BoardModel, BoardView, LOCAL, SortMode, TemplateId, seedSample } from './board-model';
+import { isItemId } from './ids';
 import { Profile } from './profile.service';
 import { P2pStatus, openP2pTransport } from './sync/p2p-transport';
 import { PeerSync } from './sync/peer-sync';
@@ -225,7 +226,7 @@ export class BoardSession {
         clientId,
         name: state.name.slice(0, 30),
         color: /^#[0-9a-f]{6}$/i.test(state.color) ? state.color : '#555555',
-        editing: typeof state.editing === 'string' ? state.editing : null,
+        editing: isItemId(state.editing) ? state.editing : null,
       });
     });
     // The same person in two tabs shows once.

@@ -290,3 +290,88 @@ describe('concurrent edits (CRDT merge)', () => {
     });
   });
 });
+
+describe('data written by a peer that does not run this code', () => {
+  const rawCard = (column: unknown, text: unknown, extra: Record<string, unknown> = {}) => {
+    const card = new Y.Map<unknown>();
+    card.set('column', column);
+    card.set('pos', 1);
+    card.set('text', text);
+    for (const [k, v] of Object.entries(extra)) card.set(k, v);
+    return card;
+  };
+
+  it('skips notes and columns whose ids or fields have the wrong shape', () => {
+    const { model } = board();
+    const col = model.view('me').columns[0].id;
+    model.cards.set('<img src=x>', rawCard(col, new Y.Text('bad id')));
+    model.cards.set('n0teWithZero', rawCard(col, new Y.Text('0 is not base58')));
+    model.cards.set('goodK1', rawCard(col, 'plain string, not Y.Text'));
+    model.cards.set('goodK2', rawCard(42, new Y.Text('column is not a string')));
+    model.cards.set('goodK3', rawCard('noSuchColumn', new Y.Text('column does not exist')));
+    model.cards.set('goodK4', 'not a map' as never);
+    const badColumn = new Y.Map<unknown>();
+    badColumn.set('title', 'Injected');
+    model.columns.set('../../etc', badColumn);
+    const good = rawCard(col, new Y.Text('fine'), {
+      color: 'neon',
+      author: 7,
+      createdAt: 'yesterday',
+    });
+    model.cards.set('goodK5', good);
+
+    const view = model.view('me');
+    expect(view.columns.map((c) => c.title)).not.toContain('Injected');
+    expect(view.cardCount).toBe(1);
+    expect(view.columns[0].cards[0]).toMatchObject({
+      id: 'goodK5',
+      text: 'fine',
+      color: 'sun',
+      author: '',
+      createdAt: 0,
+    });
+  });
+
+  it('clips long text, titles and names', () => {
+    const { model } = board();
+    const col = model.view('me').columns[0].id;
+    model.meta.set('title', 'T'.repeat(10_000));
+    model.cards.set(
+      'bigNote',
+      rawCard(col, new Y.Text('x'.repeat(100_000)), { author: 'A'.repeat(500) }),
+    );
+    const view = model.view('me');
+    expect(view.title.length).toBe(LIMITS.title);
+    expect(view.columns[0].cards[0].text.length).toBe(LIMITS.text * 2);
+    expect(view.columns[0].cards[0].author.length).toBe(40);
+  });
+
+  it('shows at most the column and note limits, the same oldest notes on every peer', () => {
+    const { model, doc } = board();
+    const col = model.view('me').columns[0].id;
+    doc.transact(() => {
+      for (let i = 0; i < 20; i++) {
+        const c = new Y.Map<unknown>();
+        c.set('title', `Extra ${i}`);
+        c.set('pos', 100 + i);
+        model.columns.set(`extra${i + 1}`.replace(/0/g, 'z'), c);
+      }
+      for (let i = 0; i < LIMITS.cards + 100; i++) {
+        model.cards.set(
+          `many${i}`.replace(/0/g, 'z'),
+          rawCard(col, new Y.Text(`n${i}`), { createdAt: i }),
+        );
+      }
+    });
+    const view = model.view('me');
+    expect(view.columns.length).toBe(LIMITS.columns);
+    expect(view.cardCount).toBe(LIMITS.cards);
+    const texts = view.columns[0].cards.map((c) => c.text);
+    expect(texts).toContain('n0');
+    expect(texts).not.toContain(`n${LIMITS.cards}`);
+
+    const copy = new BoardModel(new Y.Doc());
+    Y.applyUpdate(copy.doc, Y.encodeStateAsUpdate(doc));
+    expect(copy.view('me')).toEqual(view);
+  });
+});
